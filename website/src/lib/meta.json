@@ -4759,7 +4759,8 @@
         "category": "Part 1",
         "index": 137,
         "section": "Chapter 138",
-        "slug": "138"
+        "slug": "138",
+        "illustration": true
       },
       {
         "title": "\u27e8Saturday Party\u27e9, IV",
@@ -6562,137 +6563,135 @@
         "index": 393,
         "section": "Chapter 394",
         "slug": "394"
-      }
-    ],
-    "debutplaintxt": [
+      },
       {
-        "title": "Chapter 395",
+        "title": "The Wise Finals, I",
         "category": "Part 3",
         "index": 394,
         "section": "Chapter 395",
         "slug": "395"
       },
       {
-        "title": "Chapter 396",
+        "title": "The Wise Finals, II",
         "category": "Part 3",
         "index": 395,
         "section": "Chapter 396",
         "slug": "396"
       },
       {
-        "title": "Chapter 397",
+        "title": "The Wise Finals, III",
         "category": "Part 3",
         "index": 396,
         "section": "Chapter 397",
         "slug": "397"
       },
       {
-        "title": "Chapter 398",
+        "title": "The Wise Finals, IV",
         "category": "Part 3",
         "index": 397,
         "section": "Chapter 398",
         "slug": "398"
       },
       {
-        "title": "Chapter 399",
+        "title": "Wishze's Debut",
         "category": "Part 3",
         "index": 398,
         "section": "Chapter 399",
         "slug": "399"
       },
       {
-        "title": "Chapter 400",
+        "title": "\u27e8Bespoke Singer\u27e9 Revisited",
         "category": "Part 3",
         "index": 399,
         "section": "Chapter 400",
         "slug": "400"
       },
       {
-        "title": "Chapter 401",
+        "title": "The Variety Show Takeover, I",
         "category": "Part 3",
         "index": 400,
         "section": "Chapter 401",
         "slug": "401"
       },
       {
-        "title": "Chapter 402",
+        "title": "The Variety Show Takeover, II",
         "category": "Part 3",
         "index": 401,
         "section": "Chapter 402",
         "slug": "402"
       },
       {
-        "title": "Chapter 403",
+        "title": "A Familiar Memory",
         "category": "Part 3",
         "index": 402,
         "section": "Chapter 403",
         "slug": "403"
       },
       {
-        "title": "Chapter 404",
+        "title": "A Path of His Own, I",
         "category": "Part 3",
         "index": 403,
         "section": "Chapter 404",
         "slug": "404"
       },
       {
-        "title": "Chapter 405",
+        "title": "A Path of His Own, II",
         "category": "Part 3",
         "index": 404,
         "section": "Chapter 405",
         "slug": "405"
       },
       {
-        "title": "Chapter 406",
+        "title": "The Game Master",
         "category": "Part 3",
         "index": 405,
         "section": "Chapter 406",
         "slug": "406"
       },
       {
-        "title": "Chapter 407",
+        "title": "The Weight of Memory",
         "category": "Part 3",
         "index": 406,
         "section": "Chapter 407",
         "slug": "407"
       },
       {
-        "title": "Chapter 408",
+        "title": "A Life of His Own",
         "category": "Part 3",
         "index": 407,
         "section": "Chapter 408",
         "slug": "408"
       },
       {
-        "title": "Chapter 409",
+        "title": "\u27e8Battle of Voices\u27e9, I",
         "category": "Part 3",
         "index": 408,
         "section": "Chapter 409",
         "slug": "409"
       },
       {
-        "title": "Chapter 410",
+        "title": "\u27e8Battle of Voices\u27e9, II",
         "category": "Part 3",
         "index": 409,
         "section": "Chapter 410",
         "slug": "410"
       },
       {
-        "title": "Chapter 411",
+        "title": "The Retirement Declaration",
         "category": "Part 3",
         "index": 410,
         "section": "Chapter 411",
         "slug": "411"
       },
       {
-        "title": "Chapter 412",
+        "title": "The System's Offer",
         "category": "Part 3",
         "index": 411,
         "section": "Chapter 412",
         "slug": "412"
       },
       {
-        "title": "Chapter 413",
+        "title": "Escape from the System, II",
         "category": "Part 3",
         "index": 412,
         "section": "Chapter 413",
@@ -6700,35 +6699,37 @@
         "illustration": true
       },
       {
-        "title": "Chapter 414",
+        "title": "Escape from the System, III",
         "category": "Part 3",
         "index": 413,
         "section": "Chapter 414",
         "slug": "414"
       },
       {
-        "title": "Chapter 415",
+        "title": "The Comfort of Home",
         "category": "Part 3",
         "index": 414,
         "section": "Chapter 415",
         "slug": "415"
-      },
+      }
+    ],
+    "debutplaintxt": [
       {
-        "title": "Chapter 416",
+        "title": "A Healing Trip Without Healing, I",
         "category": "Part 3",
         "index": 415,
         "section": "Chapter 416",
         "slug": "416"
       },
       {
-        "title": "Chapter 417",
+        "title": "A Healing Trip Without Healing, II",
         "category": "Part 3",
         "index": 416,
         "section": "Chapter 417",
         "slug": "417"
       },
       {
-        "title": "Chapter 418",
+        "title": "A Healing Trip Without Healing, III",
         "category": "Part 3",
         "index": 417,
         "section": "Chapter 418",
