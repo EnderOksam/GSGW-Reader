@@ -336,14 +336,11 @@
       })
       .filter(Boolean)
       .join("\n");
-    // Windows that get their vertical rhythm from padding (not margins) must keep
-    // it when they land on the preview's edge, otherwise they lose the spacing below.
+
     const notPadded = ["padding-window", "braun-tv-text", "braun-doll-text"]
       .map((cls) => `:not(.${cls})`)
       .join("");
     // $p / $Brt / $Brd carry all of their above-and-below spacing from `padding: 1em 0`
-    // and are only defined in reader-windows.css, so pin them here as well to keep the
-    // snippet identical to the reader regardless of whether that sheet made it in.
     const windowCss = `
       .snippet-preview .padding-window,
       .snippet-preview .braun-tv-text,
@@ -374,6 +371,105 @@
       .snippet-preview > .braun-tv-text + *,
       .snippet-preview > .braun-doll-text + * { margin-top: 0 !important; }
     `;
+    // Mobile rasterization drops shadows; replace them with effects that survive. Scoped to the preview only.
+    const rasterSafeCss = `
+      /* smoke halo -> text-stroke */
+      .snippet-preview .smoke-text {
+        text-shadow: none !important;
+        -webkit-text-stroke: 0.16em oklch(0.65 0.18 85 / .9);
+        paint-order: stroke fill;
+      }
+      /* hex-outline keeps its text-stroke */
+      .snippet-preview .hex-outline { text-shadow: none !important; }
+
+      /* glow text -> drop-shadow */
+      .snippet-preview .black-window { text-shadow: none !important; }
+      .snippet-preview .black-window p {
+        filter: drop-shadow(0 0 6px oklch(0.95 0 0 / 0.55)) drop-shadow(0 0 12px oklch(0.95 0 0 / 0.25));
+      }
+      .snippet-preview .braun-screen { text-shadow: none !important; }
+      .snippet-preview .braun-screen p {
+        filter: drop-shadow(0 0 4px oklch(0.95 0 0 / 0.35)) drop-shadow(0 0 10px oklch(0.95 0 0 / 0.12));
+      }
+
+      /* window shadows -> outline / drop-shadow */
+      .snippet-preview .wiki-window,
+      .snippet-preview .record-window,
+      .snippet-preview .plain-window,
+      .snippet-preview .followup-window {
+        box-shadow: none !important;
+        filter: drop-shadow(0 4px 12px oklch(0 0 0 / 0.35));
+      }
+      .snippet-preview .bare-window { box-shadow: none !important; }
+      .snippet-preview .note-window {
+        box-shadow: none !important;
+        filter: drop-shadow(-4px 4px 0 oklch(0.75 0.12 90)) drop-shadow(0 4px 12px oklch(0 0 0 / 0.12));
+      }
+      .snippet-preview .sticky-window {
+        box-shadow: none !important;
+        filter: drop-shadow(-3px 3px 0 oklch(0.75 0.12 90)) drop-shadow(0 4px 12px oklch(0 0 0 / 0.12));
+      }
+      .snippet-preview .paper-boat { /* already raster-safe */ }
+      .snippet-preview .black-window { box-shadow: none !important; }
+      .snippet-preview .braun-screen {
+        box-shadow: none !important;
+        border-color: oklch(0.3 0.02 50);
+      }
+      .snippet-preview .sms-window.sms-window {
+        box-shadow: none !important;
+        outline: 6px solid oklch(0.3 0 0);
+        overflow: visible !important;
+      }
+      .snippet-preview .sms-window.sms-window::before {
+        content: "";
+        position: absolute;
+        inset: -8px;
+        border: 2px solid oklch(0.35 0 0);
+        border-radius: 20px;
+        pointer-events: none;
+      }
+
+      /* reader.css windows */
+      body .snippet-preview .debut-window.debut-window {
+        box-shadow: none !important;
+        filter: drop-shadow(0 0 8px rgba(255,255,255,.3)) drop-shadow(0 0 16px rgba(170,210,255,.18));
+      }
+      body .snippet-preview .debut-window.debut-window .debut-window-title {
+        box-shadow: none !important;
+        filter: drop-shadow(0 0 6px rgba(255,255,255,.3));
+      }
+      body .snippet-preview .debut-alert.debut-alert {
+        box-shadow: none !important;
+        filter: drop-shadow(0 0 8px rgba(255,50,80,.45)) drop-shadow(0 0 16px rgba(255,50,80,.2));
+      }
+      body .snippet-preview .debut-achievement {
+        box-shadow: none !important;
+        filter: drop-shadow(0 0 8px rgba(100,160,255,.35)) drop-shadow(0 0 16px rgba(100,160,255,.18));
+      }
+      body .snippet-preview .debut-achievement-list {
+        box-shadow: none !important;
+        filter: drop-shadow(0 0 6px rgba(100,160,255,.25));
+      }
+      body .snippet-preview .debut-achievement-sub-left,
+      body .snippet-preview .debut-achievement-sub-right,
+      body .snippet-preview .alert-sub-left,
+      body .snippet-preview .alert-sub-right { box-shadow: none !important; }
+      body .snippet-preview .alert-window.alert-window {
+        box-shadow: none !important;
+        outline: 6px solid oklch(0.75 0 0);
+        border: 2px solid oklch(0.4 0 0);
+        overflow: visible !important;
+      }
+      body .snippet-preview .alert-window.alert-window::before {
+        content: "";
+        position: absolute;
+        inset: -8px;
+        border: 2px solid oklch(0.4 0 0);
+        border-radius: 20px;
+        pointer-events: none;
+      }
+      .snippet-preview .fn-tip { box-shadow: none !important; }
+    `;
     styleEl.textContent = readerCss + "\n" + readerWindowsCss + "\n" + `
       .snippet-preview { --text-gutter: 0px; --window-gutter: 0px; }
       .snippet-preview > :first-child${notPadded} { margin-top: 0 !important; padding-top: 0 !important; }
@@ -383,13 +479,47 @@
       :where(.snippet-preview) .text-faded { opacity: 0.35; }
       ${windowCss}
       ${winPins}
+      ${rasterSafeCss}
     `;
     // Belt and braces: these three windows get all of their spacing from padding, and
-    // they're the only windows with no other visual treatment, so when the sheet above
-    // doesn't reach the preview they collapse into plain text. Pin it inline too.
+    // they're the only windows with no other visual treatment.
     for (const el of snippetPreviewEl.querySelectorAll<HTMLElement>(".padding-window, .braun-tv-text, .braun-doll-text")) {
       el.style.setProperty("padding-top", "1em", "important");
       el.style.setProperty("padding-bottom", "1em", "important");
+    }
+  }
+
+  // Cap canvas area for iOS.
+  const MAX_CANVAS_AREA = 16_000_000;
+  function snippetPixelRatio(el: HTMLElement, desired = 2): number {
+    const rect = el.getBoundingClientRect();
+    const area = Math.max(1, rect.width) * Math.max(1, rect.height);
+    if (!area) return desired;
+    return Math.max(1, Math.min(desired, Math.sqrt(MAX_CANVAS_AREA / area)));
+  }
+
+  // Uniform pixels mean an empty raster; tainted canvases can't be read.
+  function canvasIsBlank(canvas: HTMLCanvasElement): boolean {
+    if (!canvas.width || !canvas.height) return true;
+    try {
+      const sample = document.createElement("canvas");
+      sample.width = 32;
+      sample.height = 32;
+      const ctx = sample.getContext("2d");
+      if (!ctx) return false;
+      ctx.drawImage(canvas, 0, 0, sample.width, sample.height);
+      const { data } = ctx.getImageData(0, 0, sample.width, sample.height);
+      for (let i = 4; i < data.length; i += 4) {
+        if (
+          Math.abs(data[i] - data[0]) > 2 ||
+          Math.abs(data[i + 1] - data[1]) > 2 ||
+          Math.abs(data[i + 2] - data[2]) > 2 ||
+          Math.abs(data[i + 3] - data[3]) > 2
+        ) return false;
+      }
+      return true;
+    } catch {
+      return false;
     }
   }
 
@@ -403,12 +533,22 @@
       await document.fonts.ready;
       const readerBgEl = document.querySelector<HTMLElement>(".bg-base-100");
       const bg = readerBgEl ? getComputedStyle(readerBgEl).backgroundColor : "#0d0d0d";
-
-      const canvas = await toCanvas(snippetOuterEl, {
-        pixelRatio: 2,
+      const options = {
+        pixelRatio: snippetPixelRatio(snippetOuterEl, 2),
         backgroundColor: bg,
         style: { borderRadius: "0" },
-      });
+      };
+
+      let canvas = await toCanvas(snippetOuterEl, options);
+      if (canvasIsBlank(canvas)) {
+        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+        canvas = await toCanvas(snippetOuterEl, options);
+      }
+      if (canvasIsBlank(canvas)) {
+        snippetImageUrl = "";
+        snippetError = "The capture came out empty. Please try again.";
+        return;
+      }
       snippetImageUrl = canvas.toDataURL("image/png");
     } catch (e) {
       console.error("Failed to render snippet:", e);
@@ -560,9 +700,6 @@
       }).catch(console.error);
     }
   }
-
-  // Note: In Svelte 5, prefer using props/callbacks for external control, 
-  // but keeping these as internal functions for internal button triggers.
   const openTOC = () => {
     modals.chapter?.showModal();
     setTimeout(() => {
