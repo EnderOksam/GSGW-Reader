@@ -434,6 +434,26 @@
   font-display: swap;
 }
 
+/* --- Jeonju Wanpanbon (Hanbit Library Rules) --- */
+
+@font-face {
+  font-family: "Jeonju Wanpanbon";
+  src: url("../Fonts/JeonjuWanpanbon-SunR.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* --- MapoBackpacking (Toy Maker of the Cheerful Institute) --- */
+
+@font-face {
+  font-family: "MapoBackpacking";
+  src: url("../Fonts/MapoBackpacking.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 .cover-page {
   text-align: center;
   margin: 0;
@@ -1085,6 +1105,14 @@ pre.gauge {
 
 .twinklecasino {
   font-family: 'HS Bombaram', 'Georgia', serif;
+}
+
+.hanbitlibrary {
+  font-family: 'Jeonju Wanpanbon', 'Georgia', serif;
+}
+
+.birthdaygift {
+  font-family: 'MapoBackpacking', 'Georgia', serif;
 }
 
 /* Equalize Latin against the body default (Libron 400): cap-height

@@ -778,6 +778,8 @@
     { syntax: "$tst text tst$", text: "Train Station Text", cls: "train-station", expandable: true },
     { syntax: "$100y text 100y$", text: "Weathered text", cls: "joseon-100year", expandable: true },
     { syntax: "$hsb text hsb$", text: "Ocean palace + Casino signs", cls: "twinklecasino", expandable: true },
+    { syntax: "$hlr text hlr$", text: "Hanbit Library Rules", cls: "hanbitlibrary", expandable: true },
+    { syntax: "$bgc text bgc$", text: "Toy Maker of the Cheerful Institute", cls: "birthdaygift", expandable: true },
 
     { syntax: "$gps text gps$", text: "retro stencil text", cls: "tenada", expandable: true },
     { syntax: "$tf text tf$", text: "brush modern", cls: "chungju-kimsaeng", expandable: true },
@@ -1447,7 +1449,7 @@
         </label>
       </div>
       <div class="flex-1 overflow-y-auto scrollbar-thin bg-base-300/60">
-        <article class="reader-container chapter-content prose prose-lg md:prose-xl max-w-none wrap-break-word" style="--chapter-font: {previewFont}, serif; --chapter-strike-width: {previewFont === 'Libron' ? '0.2ex' : '2px'}; --chapter-strike-gap: {previewFont === 'Libron' ? '0.3ex' : '16%'}; --chapter-size: {previewFontSize}px; --chapter-weight: {previewWeight}; --chapter-lh: {previewLineHeight}; --chapter-indent: 0; --chapter-align: {previewAlign}; --chapter-hyphens: none;">
+        <article class="reader-container chapter-content prose prose-lg md:prose-xl max-w-none wrap-break-word" style="--chapter-font: {previewFont}, 'Nanum Barun Gothic', serif; --chapter-strike-width: {previewFont === 'Libron' ? '0.2ex' : '2px'}; --chapter-strike-gap: {previewFont === 'Libron' ? '0.3ex' : '16%'}; --chapter-size: {previewFontSize}px; --chapter-weight: {previewWeight}; --chapter-lh: {previewLineHeight}; --chapter-indent: 0; --chapter-align: {previewAlign}; --chapter-hyphens: none;">
         {#if previewHtml}{@html previewHtml}{:else}<p class="text-base-content/40 text-center">select a chapter to preview</p>{/if}
         </article>
       </div>
