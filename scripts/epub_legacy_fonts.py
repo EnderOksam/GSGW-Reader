@@ -12,7 +12,7 @@ from pathlib import Path
 
 from fontTools.ttLib import TTFont
 
-from epub_legacy import BOX_WINDOWS, classes, css_rules, declarations, set_style
+from epub_legacy import BOX_WINDOWS, box_windows, classes, css_rules, declarations, set_style
 
 
 def ink_color(value, background):
@@ -132,7 +132,8 @@ def rename_regular_face(font: TTFont, family: str) -> None:
 
 
 class FontCatalog:
-    def __init__(self, css: str, assets: list, cache: Path):
+    def __init__(self, css: str, assets: list, cache: Path, *, book_id: str = "gsgw"):
+        self.book_id = book_id
         self.faces: list[Face] = []
         self.rules = []
         self.cache = cache
@@ -408,7 +409,7 @@ class FontCatalog:
         def visit(node, family="Libron", weight=400, italic=False, background=(255, 255, 255), foreground=(0, 0, 0), opacity=1.0, fade=None, force_white=False, ancestors=()):
             family, weight, italic, own_props = font_style(node, family, weight, italic, ancestors)
             face = self.choose(family, weight, italic)
-            for name in classes(node) & BOX_WINDOWS.keys():
+            for name in box_windows(node, self.book_id):
                 box_props = BOX_WINDOWS[name]
                 background = ink_color(box_props["background-color"], background)
                 force_white = name in {"black-window", "braun-screen"}

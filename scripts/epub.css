@@ -2043,6 +2043,11 @@ body .smoke-text.smoke-text b {
   -webkit-text-fill-color: #000000 !important;
 }
 
+.paper-boat li::marker {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
 .paper-boat p {
   position: relative;
   z-index: 10;
@@ -2712,4 +2717,10 @@ a.fn-label {
 
 .alert-window.comment-window-left * {
   text-align: inherit !important;
+}
+
+/* Force all sticky-window text left, including explicit alignment tags. */
+.sticky-window.align-left,
+.sticky-window.align-left * {
+  text-align: left !important;
 }

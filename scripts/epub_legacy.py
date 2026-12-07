@@ -155,6 +155,7 @@ class LegacyLayout:
     height: int = 700
     font_size: float = 18
     line_height: float = 1.5
+    book_id: str = "gsgw"
 
 
 DEBUT_WINDOWS = {"debut-window", "debut-alert", "debut-achievement"}
@@ -401,8 +402,11 @@ strong, b {{ font-size: 1em; }}
 .epub-pagebreak {{ page-break-before: always; page-break-after: always; }}
 .legacy-credited-illustration {{ display: block; page-break-inside: avoid; margin: 0; padding: 0; }}
 """)
+    if layout.book_id == "gsgw":
+        out.append('.bare-window, .bare-window p { text-align: inherit; }')
     for name, properties in BOX_WINDOWS.items():
-        out.append(f'.{name} {{ display: block; ' + "; ".join(f"{key}: {value}" for key, value in properties.items()) + "; }")
+        selector = ".bare-window.true" if name == "bare-window" and layout.book_id == "gsgw" else f".{name}"
+        out.append(f'{selector} {{ display: block; ' + "; ".join(f"{key}: {value}" for key, value in properties.items()) + "; }")
 
     return "\n".join(out)
 
@@ -517,7 +521,7 @@ def image_column_width(node: ET.Element, parents: dict, layout: LegacyLayout) ->
     width = layout.width
     ancestor = parents.get(node)
     while ancestor is not None:
-        for name in classes(ancestor) & BOX_WINDOWS.keys():
+        for name in box_windows(ancestor, layout.book_id):
             props = BOX_WINDOWS[name]
             effective = replace(layout, font_size=layout.font_size * (2 if name == "braun-screen" else 1))
             width -= 2 * (box_padding(props, effective)[1] + int(props["border"].split("px")[0]))
@@ -549,7 +553,7 @@ def center_images(body: str, image_paths: dict[str, Path], cache: Path,
         width = image_column_width(node, parents, layout)
         background, ancestor = 255, parents.get(node)
         while ancestor is not None:
-            own = classes(ancestor) & BOX_WINDOWS.keys()
+            own = box_windows(ancestor, layout.book_id)
             if own:
                 background = int(BOX_WINDOWS[next(iter(own))]["background-color"][1] * 2, 16)
                 break
@@ -777,6 +781,15 @@ def classes(element: ET.Element) -> set[str]:
     return set(element.get("class", "").split())
 
 
+def box_windows(element: ET.Element, book_id: str = "gsgw") -> set[str]:
+    """GSGW bare boxes opt in; other books retain their normal box styling."""
+    cls = classes(element)
+    boxes = cls & BOX_WINDOWS.keys()
+    if book_id == "gsgw" and "true" not in cls:
+        boxes.discard("bare-window")
+    return boxes
+
+
 def set_style(element: ET.Element, **props: str) -> None:
     style = element.get("style", "").rstrip("; ")
     additions = "; ".join(f"{key.replace('_', '-')}: {value}" for key, value in props.items())
@@ -876,7 +889,7 @@ def _estimate_height(element: ET.Element, layout: LegacyLayout, scales: dict[str
         block = node.tag in BLOCKS or bool(cls & ({"text-large-centered", "align-left", "align-right", "align-center", "legacy-block-spacer"} | SPACED_BLOCKS))
         if block:
             flush()
-            for name in cls & BOX_WINDOWS.keys():
+            for name in box_windows(node, layout.book_id):
                 props = BOX_WINDOWS[name]
                 total += 2 * (box_padding(props, replace(layout, font_size=size))[0] + int(props["border"].split("px")[0]))
         if node.tag == "br":
@@ -961,7 +974,7 @@ def transform_body(body: str, layout: LegacyLayout, image_sizes: dict[str, tuple
                 if (child.tail or "").strip():
                     break
                 child.tail = "\u00a0"
-        for name in cls & BOX_WINDOWS.keys():
+        for name in box_windows(node, layout.book_id):
             set_style(node, **{key: value for key, value in BOX_WINDOWS[name].items() if key != "text-align"})
         if "braun-screen" in cls:
             set_style(node, font_size="2em", white_space="normal", page_break_inside="avoid")
@@ -981,6 +994,10 @@ def transform_body(body: str, layout: LegacyLayout, image_sizes: dict[str, tuple
             first = next((child for child in node if child.tag == "p"), None)
             if first is not None:
                 first.set("class", first.get("class", "") + " legacy-note-title")
+        if {"note-window", "plaintext"} <= cls:
+            for paragraph in node:
+                if paragraph.tag == "p" and (paragraph.text or len(paragraph)):
+                    paragraph.text = "– " + (paragraph.text or "")
         if "comment" in cls:
             node.text = "- " + (node.text or "")
         if "reply-icon" in cls:
@@ -1093,7 +1110,7 @@ def transform_body(body: str, layout: LegacyLayout, image_sizes: dict[str, tuple
     def align(node: ET.Element, inherited: str | None = None, in_debut: bool = False) -> None:
         cls = classes(node)
         in_debut = in_debut or bool(cls & DEBUT_WINDOWS)
-        for name in cls & BOX_WINDOWS.keys():
+        for name in box_windows(node, layout.book_id):
             inherited = BOX_WINDOWS[name]["text-align"]
         directions = ("left", "right") if in_debut else ("left", "right", "center")
         direction = next((direction for direction in directions
@@ -1136,7 +1153,7 @@ def transform_body(body: str, layout: LegacyLayout, image_sizes: dict[str, tuple
     for node in list(root.iter()):
         if classes(node) & SPACED_BLOCKS:
             set_style(node, display="block", margin="0")
-            if not classes(node) & BOX_WINDOWS.keys():
+            if not box_windows(node, layout.book_id):
                 set_style(node, padding="0")
             # Text directly on an element precedes all its children in XML.
             # Move it into a run before inserting the leading blank line.
@@ -1145,7 +1162,7 @@ def transform_body(body: str, layout: LegacyLayout, image_sizes: dict[str, tuple
                 text.text = node.text
                 node.text = None
                 node.insert(0, text)
-            boxed = bool(classes(node) & BOX_WINDOWS.keys())
+            boxed = bool(box_windows(node, layout.book_id))
             target = node
             if boxed:
                 parent = parents[node]
@@ -1424,7 +1441,7 @@ def write_epub(
     css, embedded_fonts = prepare_embedded_fonts(builder, css_source, codepoints, force_truetype=bool(legacy_layout))
     if legacy_layout:
         import epub_legacy_fonts
-        catalog = epub_legacy_fonts.FontCatalog(css, embedded_fonts, builder.OUTPUT_DIR / 'legacy_font_faces')
+        catalog = epub_legacy_fonts.FontCatalog(css, embedded_fonts, builder.OUTPUT_DIR / 'legacy_font_faces', book_id=legacy_layout.book_id)
         items = [replace(item, body=catalog.apply(item.body, builder.OUTPUT_DIR / 'legacy_glyphs')) for item in items]
         if cover_item:
             cover_item = replace(cover_item, body=catalog.apply(cover_item.body, builder.OUTPUT_DIR / 'legacy_glyphs'))

@@ -66,8 +66,35 @@ This project uses **custom formatting tags** for text effects, colored text, sty
 | `&$` & `$&` | Follow up (DMB) window (no titlebar) |
 | `!-` & `-!` | Notepad window (pale yellow, blue header) |
 | `!$` & `$!` | Sticky note |
+| `+.` & `.+` | Bare window |
 
 To add a titlebar, put text on the first line inside the window. Put `\` before bold/italic text on the first line to cancel the titlebar.
+
+Add `true` to a bare window's opening marker to keep its box styling when **Window settings → Misc windows → Plaintext** is selected, or in the GSGW Legacy EPUB. Unmarked bare windows keep their text but lose their box styling in those modes. Debut Legacy EPUBs retain box styling for all bare windows, with or without `true`:
+
+```text
++. true
+This window keeps its box styling.
+.+
+```
+
+Add `plaintext` to a notepad window's opening marker to prefix every paragraph (including the title paragraph) with `–` when **Window settings → Paper windows → Plaintext** is selected, or in the Legacy EPUB. Notes without this marker do not get dashes. Styled notes and Styled EPUB output do not get dashes either:
+
+```text
+!- plaintext
+First paragraph.
+
+Second paragraph.
+-!
+```
+
+To force all text in a sticky note to align left, add `left` to its opening marker:
+
+```text
+!$ left
+All text in this sticky note is left-aligned.
+$!
+```
 
 | Style | How to Type |
 |-------|-------------|

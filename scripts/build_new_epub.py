@@ -560,14 +560,14 @@ WIKI_WINDOW_RE = re.compile(r"\+[-+]+\n(.*?)\n[-+]+\+", re.DOTALL)
 BLACK_WINDOW_RE = re.compile(r"\+[=]+\n(.*?)\n[=]+\+", re.DOTALL)
 SYSTEM_WINDOW_RE = re.compile(r"\+[~]+\n(.*?)\n[~]+\+", re.DOTALL)
 PLAIN_WINDOW_RE = re.compile(r"\+\$\n(.*?)\n\$\+", re.DOTALL)
-BARE_WINDOW_RE = re.compile(r"\+\.\n(.*?)\n\.\+", re.DOTALL)
+BARE_WINDOW_RE = re.compile(r"\+\.(?:[ \t]+(true))?\n(.*?)\n\.\+", re.DOTALL)
 
 RECORD_WINDOW_RE = re.compile(r"&[-]+\n(.*?)\n[-]+&", re.DOTALL)
 FOLLOWUP_WINDOW_RE = re.compile(r"\+\$\n(.*?)\n-\$", re.DOTALL)
 AMPERSAND_WINDOW_RE = re.compile(r"&\$\n(.*?)\n\$&", re.DOTALL)
 
-NOTE_WINDOW_RE = re.compile(r"![-]+\n(.*?)\n[-]+!", re.DOTALL)
-STICKY_WINDOW_RE = re.compile(r"!\$\n(.*?)\n\$!", re.DOTALL)
+NOTE_WINDOW_RE = re.compile(r"![-]+(?:[ \t]+(plaintext))?\n(.*?)\n[-]+!", re.DOTALL)
+STICKY_WINDOW_RE = re.compile(r"!\$(?:[ \t]+(left))?\n(.*?)\n\$!", re.DOTALL)
 PAPER_BOAT_WINDOW_RE = re.compile(r"!pb(?: (?P<doc>doc))?\n(.*?)\npb!", re.DOTALL)
 BRAUN_WINDOW_RE = re.compile(r"!\[\n(.*?)\n\]!", re.DOTALL)
 BRAUN_TV_TEXT_RE = re.compile(r"\$[Bb][Rr][Tt]\n(.*?)\n[Bb][Rr][Tt]\$", re.DOTALL)
@@ -1396,14 +1396,15 @@ def record_window_replacer(match):
 
 def note_window_replacer(match):
 
-    inner = match.group(1)
+    extra_class = "plaintext" if match.group(1) else None
+    inner = match.group(2)
 
     if inner.lstrip().startswith("\\"):
         idx = inner.find("\\")
         inner = inner[:idx] + inner[idx + 1:]
-        return make_window("note-window", inner, "no-meta")
+        extra_class = " ".join(filter(None, [extra_class, "no-meta"]))
 
-    return make_window("note-window", inner)
+    return make_window("note-window", inner, extra_class)
 
 
 def debut_subs_replacer(text):
@@ -2084,7 +2085,7 @@ def convert_chapter(content, ctx):
     )
 
     content = BARE_WINDOW_RE.sub(
-        lambda m: make_window("bare-window", m.group(1)),
+        lambda m: make_window("bare-window", m.group(2), m.group(1)),
         content
     )
 
@@ -2103,7 +2104,7 @@ def convert_chapter(content, ctx):
     content = NOTE_WINDOW_RE.sub(note_window_replacer, content)
 
     content = STICKY_WINDOW_RE.sub(
-        lambda m: make_window("sticky-window", m.group(1)),
+        lambda m: make_window("sticky-window", m.group(2), "align-left" if m.group(1) else None),
         content
     )
 
@@ -2878,7 +2879,7 @@ def build_chapter_items(
 def legacy_layout_from_args(args: argparse.Namespace, variant: str) -> epub_legacy.LegacyLayout | None:
     if variant != "legacy":
         return None
-    return epub_legacy.LegacyLayout(args.legacy_page_width, args.legacy_page_height, args.legacy_font_size)
+    return epub_legacy.LegacyLayout(args.legacy_page_width, args.legacy_page_height, args.legacy_font_size, book_id=args.book)
 
 
 def build_testpage(args: argparse.Namespace) -> list[Path]:

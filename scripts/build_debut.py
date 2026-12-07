@@ -416,7 +416,7 @@ def convert_chapter(content):
     )
 
     content = bw.BARE_WINDOW_RE.sub(
-        lambda m: bw.make_window("bare-window", m.group(1)),
+        lambda m: bw.make_window("bare-window", m.group(2), m.group(1)),
         content
     )
 
@@ -435,7 +435,7 @@ def convert_chapter(content):
     # ! windows
     content = bw.NOTE_WINDOW_RE.sub(bw.note_window_replacer, content)
     content = bw.STICKY_WINDOW_RE.sub(
-        lambda m: bw.make_window("sticky-window", m.group(1)),
+        lambda m: bw.make_window("sticky-window", m.group(2), "align-left" if m.group(1) else None),
         content
     )
     content = bw.PAPER_BOAT_WINDOW_RE.sub(

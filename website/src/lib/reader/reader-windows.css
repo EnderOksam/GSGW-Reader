@@ -582,6 +582,10 @@
   color: #000 !important;
 }
 
+.reader-container .paper-boat li::marker {
+  color: #000 !important;
+}
+
 .reader-container .paper-boat p {
   position: relative;
   z-index: 10;
@@ -1094,6 +1098,10 @@
   text-align: inherit;
 }
 
+[data-ws-paper-plaintext] .reader-container .note-window.plaintext > p:not(:empty)::before {
+  content: "– ";
+}
+
 [data-ws-paper-plaintext] .reader-container .sticky-window p,
 [data-ws-paper-plaintext] .reader-container .paper-boat p {
   margin: 0.6em 0;
@@ -1103,6 +1111,11 @@
   margin-bottom: 0;
 }
 
+[data-ws-paper-plaintext] .reader-container .paper-boat li::marker {
+  color: inherit !important;
+}
+
+[data-ws-misc-plaintext] .reader-container .bare-window:not(.true),
 [data-ws-misc-plaintext] .reader-container .system-window,
 [data-ws-misc-plaintext] .reader-container .sms-window,
 [data-ws-misc-plaintext] .reader-container .alert-window {
@@ -1143,6 +1156,10 @@
 [data-ws-misc-plaintext] .reader-container .system-window code,
 [data-ws-misc-plaintext] .reader-container .system-window blockquote {
   color: inherit !important;
+}
+
+[data-ws-misc-plaintext] .reader-container .bare-window:not(.true) p {
+  text-align: inherit;
 }
 
 [data-ws-misc-plaintext] .reader-container .system-window p {
@@ -1946,6 +1963,12 @@ html[data-ws-misc-plaintext] .reader-container .reply-icon.reply-icon::before {
 
 .reader-container .alert-window.comment-window-left * {
   text-align: inherit !important;
+}
+
+/* Force all sticky-window text left, including explicit alignment tags. */
+.reader-container .sticky-window.align-left,
+.reader-container .sticky-window.align-left * {
+  text-align: left !important;
 }
 
 /* --- Adjustable body-text side margins --- */

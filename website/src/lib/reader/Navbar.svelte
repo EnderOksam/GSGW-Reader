@@ -146,7 +146,7 @@
   ];
   const PAPER_WINDOWS = ["!-...-!", "!$...$!", "!pb...pb!"];
   const CRT_WINDOWS = ["![...]!", "+=...=+"];
-  const MISC_WINDOWS = ["+~...~+", "★:...:★", "★$...$★"];
+  const MISC_WINDOWS = ["+. .+", "+~...~+", "★:...:★", "★$...$★"];
   const DEBUT_WINDOWS = ["★-...-★", "★!...!★", "★=...=★", "}text}", "{text{", "}[!]text}", "{[!]text{"];
   const windowPad = $derived(Math.max(0, -windowSettings.windowGutter) + 24);
   const textPad = $derived(Math.max(0, -windowSettings.textGutter) + 24);

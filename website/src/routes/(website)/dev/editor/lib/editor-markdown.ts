@@ -761,7 +761,7 @@ export function preprocessMarkdown(text: string, book: string = "gsgw"): string 
 
   s = s.replace(/\+\$\n(.*?)\n\$\+/gs, (_: string, inner: string) => makeWindow("plain-window", inner));
 
-  s = s.replace(/\+\.\n(.*?)\n\.\+/gs, (_: string, inner: string) => makeWindow("bare-window", inner));
+  s = s.replace(/\+\.(?:[ \t]+(true))?\n(.*?)\n\.\+/gs, (_: string, cls: string | undefined, inner: string) => makeWindow("bare-window", inner, cls));
 
   s = s.replace(/&[-]+\n(.*?)\n[-]+&/gs, (_: string, inner: string) => {
     const noMeta = inner.trimStart().startsWith("\\");
@@ -771,13 +771,14 @@ export function preprocessMarkdown(text: string, book: string = "gsgw"): string 
 
   s = s.replace(/&\$\n(.*?)\n\$&/gs, (_: string, inner: string) => makeWindow("followup-window", inner));
 
-  s = s.replace(/![-]+\n(.*?)\n[-]+!/gs, (_: string, inner: string) => {
+  s = s.replace(/![-]+(?:[ \t]+(plaintext))?\n(.*?)\n[-]+!/gs, (_: string, plaintext: string | undefined, inner: string) => {
     const noMeta = inner.trimStart().startsWith("\\");
     if (noMeta) inner = inner.replace("\\", "");
-    return makeWindow("note-window", inner, noMeta ? "no-meta" : undefined);
+    const extra = [plaintext, noMeta ? "no-meta" : undefined].filter(Boolean).join(" ");
+    return makeWindow("note-window", inner, extra || undefined);
   });
 
-  s = s.replace(/!\$\n(.*?)\n\$!/gs, (_: string, inner: string) => makeWindow("sticky-window", inner));
+  s = s.replace(/!\$(?:[ \t]+(left))?\n(.*?)\n\$!/gs, (_: string, left: string | undefined, inner: string) => makeWindow("sticky-window", inner, left ? "align-left" : undefined));
 
   s = s.replace(/!pb(?: (doc))?\n(.*?)\npb!/gs, (_: string, doc: string | undefined, inner: string) =>
     makeWindow("paper-boat", inner, doc ? "paper-boat-nanum-barun-gothic" : undefined));
