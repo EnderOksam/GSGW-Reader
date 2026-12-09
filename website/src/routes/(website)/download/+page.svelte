@@ -519,8 +519,8 @@
       </button>
     </div>
     <div class="p-6 space-y-3 text-sm text-base-content/80 leading-relaxed overflow-y-auto">
-      <p>Hey hey 👋, Ender here. A lot of people have issues with the story not looking how it should depending on their device.</p>
-      <p>I try to fix as much as I can with the epub but most of the fault lies in their epub reader so here are some recommended ones:</p>
+      <p>Readers that can handle EPUB3 files (and thus support modern CSS styling) will handle the special formatting we use the best.</p>
+      <p>There are a lot of readers out there but here are the ones we have tested (that are free).</p>
 
       <div class="space-y-2">
         <div class="p-3 rounded-xl bg-white/[0.02] border border-white/5">
@@ -530,7 +530,7 @@
           <div class="space-y-2">
             <div>
               <span class="font-semibold text-white">Apple Books</span>
-              <p class="text-xs text-base-content/60">Works well. Dark Mode has minor issues that we've fixed to the best of our ability, but overall, it's a solid choice.</p>
+              <p class="text-xs text-base-content/60">Works well. Overall, a solid choice. One of the readers we optimized for.</p>
             </div>
             <div>
               <span class="font-semibold text-white">Suwatte</span>
@@ -550,11 +550,16 @@
           <div class="space-y-2">
             <div>
               <span class="font-semibold text-white">Episteme</span>
-              <p class="text-xs text-base-content/60">I've discovered Episteme recently and it's been my favorite epub reader so far. Haven't had any issues people report on other epub readers.</p>
+              <p class="text-xs text-base-content/60">A lightweight reader. If you prefer reading in scrolling mode, this is a great option. Handles formatting well, but has a minor issue with vertically centered text (horizontal centering works fine).</p>
             </div>
-            <div class="opacity-50">
-              <span class="font-semibold text-white">Lithium</span>
-              <p class="text-xs text-base-content/60">Good alternative, it works but it's not perfect.</p>
+            <div>
+              <span class="font-semibold text-white">Readest</span>
+              <p class="text-xs text-base-content/60">Modern reader known for handling EPUBs with custom styling well and offer plenty of customization options.</p>
+              <p class="text-xs text-base-content/60">However, their scrolling mode isn't great for scare pages unless you use paged mode.</p>
+            </div>
+            <div>
+              <span class="font-semibold text-white">Reasily</span>
+              <p class="text-xs text-base-content/60">Similar functionality to Readest with its own unique features and UI.</p>
             </div>
           </div>
         </div>
@@ -566,7 +571,19 @@
           <div class="space-y-2">
             <div>
               <span class="font-semibold text-white">Calibre</span>
-              <p class="text-xs text-base-content/60">I don't personally use epub readers on my pc but Calibre has worked best from my tests.</p>
+              <p class="text-xs text-base-content/60">Super versatile e-book reader and manager, but the UI is very dated. Works on PC and Mac.</p>
+            </div>
+            <div>
+              <span class="font-semibold text-white">Apple Books</span>
+              <p class="text-xs text-base-content/60">Mac's default reader. Doesn't offer much in terms of customization but a solid option.</p>
+            </div>
+            <div>
+              <span class="font-semibold text-white">Readest</span>
+              <p class="text-xs text-base-content/60">Modern reader known for handling EPUBs with custom styling well and offer plenty of customization options. Works on PC and Mac.</p>
+            </div>
+            <div>
+              <span class="font-semibold text-white">Thorium Reader</span>
+              <p class="text-xs text-base-content/60">Modern lightweight reader. Works on PC and Mac.</p>
             </div>
           </div>
         </div>
