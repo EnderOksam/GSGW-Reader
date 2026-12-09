@@ -1505,4 +1505,200 @@
   .chapter-content :global(p) {
     text-indent: var(--chapter-indent);
   }
+
+  :global(.reader-container .debut-window.debut-window .debut-window-title) {
+    position: absolute;
+    top: -.6rem;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: .05rem .9rem;
+    font-size: .75em;
+    background: oklch(0.2 0.02 280);
+    border: 2px solid rgba(255,255,255,.8);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+    box-shadow: 0 0 10px rgba(255,255,255,.4), inset 0 0 8px rgba(255,255,255,.08);
+  }
+  :global(.reader-container .debut-achievement.debut-achievement .debut-window-title) {
+    display: block;
+    margin: 0 0 .75rem;
+    padding: 0;
+    font-size: 1em;
+    font-weight: 400;
+    text-align: center;
+    color: inherit;
+  }
+  :global(.reader-container .debut-window-oct > .debut-window-frame) {
+    display: none;
+  }
+
+  @supports (clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0)) {
+    :global(.reader-container .debut-window.debut-window.debut-window-oct),
+    :global(.reader-container .debut-alert.debut-alert.debut-window-oct),
+    :global(.reader-container .debut-achievement.debut-achievement.debut-window-oct) {
+      --oct-cut: var(--debut-oct-corner, 20px);
+      --debut-oct-background: oklch(0.2 0.02 280);
+      --debut-oct-border: rgba(255, 255, 255, .85);
+      --debut-oct-inner-border: rgba(255, 255, 255, .55);
+      --debut-oct-glow:
+        drop-shadow(0 0 5px rgba(255, 255, 255, .45))
+        drop-shadow(0 0 12.5px rgba(170, 210, 255, .25));
+      --debut-oct-inset-glow: inset 0 0 25px rgba(255, 255, 255, .08);
+      isolation: isolate;
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+    }
+
+    :global(.reader-container .debut-alert.debut-alert.debut-window-oct) {
+      --debut-oct-background: oklch(0.4 0.2 20);
+      --debut-oct-border: rgba(255, 120, 140, .9);
+      --debut-oct-inner-border: rgba(255, 120, 140, .55);
+      --debut-oct-glow:
+        drop-shadow(0 0 5px rgba(255, 50, 80, .6))
+        drop-shadow(0 0 12.5px rgba(255, 50, 80, .3));
+      --debut-oct-inset-glow: inset 0 0 25px rgba(255, 50, 80, .12);
+    }
+
+    :global(.reader-container .debut-achievement.debut-achievement.debut-window-oct) {
+      --debut-oct-background: oklch(0.35 0.06 250);
+      --debut-oct-border: rgba(255, 255, 255, .85);
+      --debut-oct-inner-border: rgba(255, 255, 255, .4);
+      --debut-oct-glow:
+        drop-shadow(0 0 5px rgba(100, 160, 255, .45))
+        drop-shadow(0 0 12.5px rgba(100, 160, 255, .25));
+      --debut-oct-inset-glow: inset 0 0 25px rgba(100, 160, 255, .08);
+    }
+
+    :global(.reader-container .debut-window.debut-window.debut-window-oct::before),
+    :global(.reader-container .debut-alert.debut-alert.debut-window-oct::before),
+    :global(.reader-container .debut-achievement.debut-achievement.debut-window-oct::before) {
+      display: none;
+    }
+
+    :global(.reader-container .debut-window-oct > .debut-window-frame) {
+      display: block;
+      position: absolute;
+      inset: -2px;
+      z-index: -1;
+      pointer-events: none;
+      filter: var(--debut-oct-glow,
+        drop-shadow(0 0 5px rgba(255, 255, 255, .45))
+        drop-shadow(0 0 12.5px rgba(170, 210, 255, .25)));
+    }
+
+    :global(.reader-container .debut-window-oct .debut-window-surface) {
+      display: block;
+      position: absolute;
+      inset: 0;
+      background: var(--debut-oct-background, oklch(0.2 0.02 280));
+      box-shadow: var(--debut-oct-inset-glow, inset 0 0 25px rgba(255, 255, 255, .08));
+      clip-path: polygon(
+        var(--oct-cut) 0, calc(100% - var(--oct-cut)) 0,
+        100% var(--oct-cut), 100% calc(100% - var(--oct-cut)),
+        calc(100% - var(--oct-cut)) 100%, var(--oct-cut) 100%,
+        0 calc(100% - var(--oct-cut)), 0 var(--oct-cut));
+    }
+
+    :global(.reader-container .debut-window-oct .debut-window-surface::before),
+    :global(.reader-container .debut-window-oct .debut-window-surface::after) {
+      content: "";
+      position: absolute;
+      inset: 0;
+      --oct-line: 2px;
+      --oct-inside: max(0px, calc(var(--oct-cut) - var(--oct-line) * .5857864376));
+      background: var(--debut-oct-border, rgba(255, 255, 255, .85));
+      clip-path: polygon(evenodd,
+        var(--oct-cut) 0, calc(100% - var(--oct-cut)) 0,
+        100% var(--oct-cut), 100% calc(100% - var(--oct-cut)),
+        calc(100% - var(--oct-cut)) 100%, var(--oct-cut) 100%,
+        0 calc(100% - var(--oct-cut)), 0 var(--oct-cut), var(--oct-cut) 0,
+        calc(var(--oct-line) + var(--oct-inside)) var(--oct-line),
+        calc(100% - var(--oct-line) - var(--oct-inside)) var(--oct-line),
+        calc(100% - var(--oct-line)) calc(var(--oct-line) + var(--oct-inside)),
+        calc(100% - var(--oct-line)) calc(100% - var(--oct-line) - var(--oct-inside)),
+        calc(100% - var(--oct-line) - var(--oct-inside)) calc(100% - var(--oct-line)),
+        calc(var(--oct-line) + var(--oct-inside)) calc(100% - var(--oct-line)),
+        var(--oct-line) calc(100% - var(--oct-line) - var(--oct-inside)),
+        var(--oct-line) calc(var(--oct-line) + var(--oct-inside)),
+        calc(var(--oct-line) + var(--oct-inside)) var(--oct-line));
+    }
+
+    :global(.reader-container .debut-window-oct .debut-window-surface::after) {
+      inset: 10px;
+      --oct-cut: max(0px, calc(var(--debut-oct-corner, 20px) - 10px * .5857864376));
+      --oct-line: 1px;
+      background: var(--debut-oct-inner-border, rgba(255, 255, 255, .55));
+    }
+
+
+    :global(.reader-container .debut-window.debut-window.debut-window-oct > .debut-window-title) {
+      width: max-content;
+      max-width: calc(100% + 5rem - var(--debut-oct-corner, 20px) * 2);
+      white-space: normal;
+      overflow-wrap: anywhere;
+      background: var(--debut-oct-background, oklch(0.2 0.02 280));
+      border: 0;
+      box-shadow: var(--debut-oct-inset-glow, inset 0 0 8px rgba(255,255,255,.08));
+      isolation: isolate;
+      filter: drop-shadow(0 0 4px rgba(255,255,255,.35));
+      --oct-cut: 8px;
+      padding-top: calc(.05rem + 3px);
+      padding-bottom: calc(.05rem + 3px);
+      clip-path: polygon(
+        var(--oct-cut) 0, calc(100% - var(--oct-cut)) 0,
+        100% var(--oct-cut), 100% calc(100% - var(--oct-cut)),
+        calc(100% - var(--oct-cut)) 100%, var(--oct-cut) 100%,
+        0 calc(100% - var(--oct-cut)), 0 var(--oct-cut));
+    }
+    :global(.reader-container .debut-window.debut-window.debut-window-oct > .debut-window-title::before) {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      --oct-line: 2px;
+      --oct-inside: max(0px, calc(var(--oct-cut) - var(--oct-line) * .5857864376));
+      background: var(--debut-oct-border, rgba(255,255,255,.85));
+      clip-path: polygon(evenodd,
+        var(--oct-cut) 0, calc(100% - var(--oct-cut)) 0,
+        100% var(--oct-cut), 100% calc(100% - var(--oct-cut)),
+        calc(100% - var(--oct-cut)) 100%, var(--oct-cut) 100%,
+        0 calc(100% - var(--oct-cut)), 0 var(--oct-cut), var(--oct-cut) 0,
+        calc(var(--oct-line) + var(--oct-inside)) var(--oct-line),
+        calc(100% - var(--oct-line) - var(--oct-inside)) var(--oct-line),
+        calc(100% - var(--oct-line)) calc(var(--oct-line) + var(--oct-inside)),
+        calc(100% - var(--oct-line)) calc(100% - var(--oct-line) - var(--oct-inside)),
+        calc(100% - var(--oct-line) - var(--oct-inside)) calc(100% - var(--oct-line)),
+        calc(var(--oct-line) + var(--oct-inside)) calc(100% - var(--oct-line)),
+        var(--oct-line) calc(100% - var(--oct-line) - var(--oct-inside)),
+        var(--oct-line) calc(var(--oct-line) + var(--oct-inside)),
+        calc(var(--oct-line) + var(--oct-inside)) var(--oct-line));
+    }
+
+    :global(.reader-container .debut-achievement.debut-achievement.debut-window-oct > .debut-window-title) {
+      position: static;
+      top: auto;
+      left: auto;
+      transform: none;
+      display: block;
+      width: auto;
+      max-width: 100%;
+      margin: 0 0 .75rem;
+      padding: 0;
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+      font-size: 1em;
+      font-weight: 400;
+      letter-spacing: normal;
+      text-transform: none;
+      text-align: center;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+
 </style>

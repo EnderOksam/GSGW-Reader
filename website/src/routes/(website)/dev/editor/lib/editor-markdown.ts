@@ -10,8 +10,8 @@ function makeWindow(cls: string, inner: string, extra?: string): string {
 // with its own close marker, nested windows are rendered first, and each is
 // masked as a single-line token while the enclosing window is parsed.
 function processCommentWindows(s: string, book: string): string {
-  const OPEN_RE = /^[ \t]*★\$(?:[ \t]+left)?[ \t]*$/gm;
-  const CLOSE_RE = /^[ \t]*\$★\s*$/gm;
+  const OPEN_RE = /^[ \t]*★\$\/?(?:[ \t]+left)?[ \t]*$/gm;
+  const CLOSE_RE = /^[ \t]*\/?\$★\s*$/gm;
   let counter = 0;
 
   function markers(re: RegExp, text: string): [number, number][] {
@@ -789,7 +789,13 @@ export function preprocessMarkdown(text: string, book: string = "gsgw"): string 
     return "\n" + makeWindow("padding-window", toParagraphs(fmtInline(inner)), cls) + "\n";
   });
 
-  s = s.replace(/★!\n(.*?)\n!★/gs, (_: string, inner: string) => makeWindow("debut-alert", inner));
+  s = s.replace(/★!(\/?)[ \t]*\n(.*?)\n(\/?)!★/gs, (_: string, openSlash: string, inner: string, closeSlash: string) => {
+    const isOct = !!(openSlash || closeSlash);
+    const classes = ["debut-alert"];
+    if (isOct) classes.push("debut-window-oct");
+    const frame = isOct ? '<div class="debut-window-frame" aria-hidden="true"><span class="debut-window-surface"></span></div>\n\n' : "";
+    return makeWindow(classes.join(" "), frame + inner);
+  });
 
   s = s.replace(/★:\n([\s\S]*?)\n:★/gs, (_: string, inner: string) => {
     const SPEAKER_COLORS: Record<string, string> = {
@@ -832,7 +838,8 @@ export function preprocessMarkdown(text: string, book: string = "gsgw"): string 
 
   s = processCommentWindows(s, book);
 
-  s = s.replace(/★=\n(.*?)\n=★/gs, (_: string, inner: string) => {
+  s = s.replace(/★=(\/?)[ \t]*\n(.*?)\n(\/?)=★/gs, (_: string, openSlash: string, inner: string, closeSlash: string) => {
+    const isOct = !!(openSlash || closeSlash);
     const lines = inner.split("\n");
     let title = lines[0].trim();
     if (title.startsWith("\\")) {
@@ -852,10 +859,13 @@ export function preprocessMarkdown(text: string, book: string = "gsgw"): string 
         return `<div class="debut-achievement-list">\n<div class="debut-achievement-list-item">${content}</div>\n</div>`;
       });
     const titleHtml = title ? `<div class="debut-window-title">${title}</div>\n\n` : "";
-    return makeWindow("debut-achievement", titleHtml + body);
+    const classes = ["debut-achievement"];
+    if (isOct) classes.push("debut-window-oct");
+    const frame = isOct ? '<div class="debut-window-frame" aria-hidden="true"><span class="debut-window-surface"></span></div>\n\n' : "";
+    return makeWindow(classes.join(" "), frame + titleHtml + body);
   });
 
-  s = s.replace(/★-\n(.*?)\n-★/gs, (_: string, inner: string) => {
+  s = s.replace(/★-(\/?)[ \t]*\n(.*?)\n(\/?)-★/gs, (_: string, openSlash: string, inner: string, closeSlash: string) => {
     const lines = inner.split("\n");
     let title = lines[0].trim();
     if (title.startsWith("\\")) {
@@ -869,7 +879,11 @@ export function preprocessMarkdown(text: string, book: string = "gsgw"): string 
     });
     const body = bodyLines.join("\n").trim();
     const titleHtml = title ? `<div class="debut-window-title">${title}</div>\n\n` : "";
-    return makeWindow("debut-window", titleHtml + body);
+    const isOct = !!(openSlash || closeSlash);
+    const classes = ["debut-window"];
+    if (isOct) classes.push("debut-window-oct");
+    const frame = isOct ? '<div class="debut-window-frame" aria-hidden="true"><span class="debut-window-surface"></span></div>\n\n' : "";
+    return makeWindow(classes.join(" "), frame + titleHtml + body);
   });
 
   s = s.replace(

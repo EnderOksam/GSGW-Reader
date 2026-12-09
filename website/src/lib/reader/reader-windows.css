@@ -1254,6 +1254,19 @@
   text-align: inherit;
 }
 
+/* Octagonal debut window. */
+[data-ws-debut-plaintext] .reader-container .debut-window-oct > .debut-window-frame {
+  display: none;
+}
+
+[data-ws-debut-plaintext] .reader-container .debut-window.debut-window.debut-window-oct > .debut-window-title {
+  width: auto;
+  max-width: none;
+  margin: 0;
+  top: auto;
+  transform: none;
+}
+
 /* Inline sub chips render as plain bold text. */
 [data-ws-debut-plaintext] .reader-container .debut-achievement-sub,
 [data-ws-debut-plaintext] .reader-container .debut-achievement-sub-left,

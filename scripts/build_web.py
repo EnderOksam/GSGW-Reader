@@ -127,11 +127,11 @@ BRAUN_TV_TEXT_RE = re.compile(r"\$[Bb][Rr][Tt]\n(.*?)\n[Bb][Rr][Tt]\$", re.DOTAL
 BRAUN_DOLL_TEXT_RE = re.compile(r"\$[Bb][Rr][Dd]\n(.*?)\n[Bb][Rr][Dd]\$", re.DOTALL)
 PADDING_WINDOW_RE = re.compile(r"\$p(?:[ \t]+class=\"([\w-]+)\")?\n(.*?)\np\$", re.DOTALL)
 
-DEBUT_WINDOW_RE = re.compile(r"★-\n(.*?)\n-★", re.DOTALL)
-DEBUT_ALERT_RE = re.compile(r"★!\n(.*?)\n!★", re.DOTALL)
-DEBUT_ACHIEVE_RE = re.compile(r"★=\n(.*?)\n=★", re.DOTALL)
+DEBUT_WINDOW_RE = re.compile(r"★-(/?)([^\n]*)\n(.*?)\n(/?)-★", re.DOTALL)
+DEBUT_ALERT_RE = re.compile(r"★!(/?)[ \t]*\n(.*?)\n(/?)!★", re.DOTALL)
+DEBUT_ACHIEVE_RE = re.compile(r"★=(/?)[ \t]*\n(.*?)\n(/?)=★", re.DOTALL)
 SMS_WINDOW_RE = re.compile(r"★:\n([\s\S]*?)\n:★", re.DOTALL)
-COMMENT_WINDOW_RE = re.compile(r"★\$\n([\s\S]*?)\n\$★", re.DOTALL)
+COMMENT_WINDOW_RE = re.compile(r"★\$[ \t]*\n([\s\S]*?)\n\$★", re.DOTALL)
 
 
 _OVERLONG_CH = "\u200d"
@@ -1033,7 +1033,10 @@ def debut_subs_replacer(text):
 
 
 def debut_window_replacer(match):
-    inner = match.group(1)
+    open_slash = (match.group(1) or "").strip()
+    mods = match.group(2) or ""
+    inner = match.group(3)
+    close_slash = (match.group(4) or "").strip()
     lines = inner.split("\n")
     title = lines[0].strip()
     if title.startswith("\\"):
@@ -1052,173 +1055,68 @@ def debut_window_replacer(match):
                 body_lines.append(line)
     body = "\n".join(body_lines).strip()
     title_html = f'<div class="debut-window-title">{title}</div>\n\n' if title else ""
-    return make_window("debut-window", debut_subs_replacer(title_html + body))
+    classes = ["debut-window"]
+    is_oct = bool(open_slash or close_slash or re.search(r"\boct\b", mods, re.IGNORECASE))
+    if is_oct:
+        classes.append("debut-window-oct")
+    frame = '<div class="debut-window-frame" aria-hidden="true"><span class="debut-window-surface"></span></div>\n\n' if is_oct else ""
+    return make_window(" ".join(classes), frame + debut_subs_replacer(title_html + body))
 
 
 def debut_alert_replacer(match):
-    inner = match.group(1)
-    if inner.lstrip().startswith("<p align="):
-        inner = re.sub(r'^\s*<p\s+align="center">\s*', '', inner)
-        return make_window("debut-alert debut-alert-center", debut_subs_replacer(inner))
-    return make_window("debut-alert", debut_subs_replacer(inner))
+    open_slash = (match.group(1) or "").strip()
+    inner = match.group(2).strip()
+    close_slash = (match.group(3) or "").strip()
+    inner = debut_subs_replacer(inner)
+    is_oct = bool(open_slash or close_slash)
+    classes = ["debut-alert"]
+    # Check for centering marker
+    if inner.startswith("::c::"):
+        inner = inner[5:].strip()
+        classes.append("debut-alert-center")
+    if is_oct:
+        classes.append("debut-window-oct")
+    frame = '<div class="debut-window-frame" aria-hidden="true"><span class="debut-window-surface"></span></div>\n\n' if is_oct else ""
+    return make_window(" ".join(classes), frame + debut_subs_replacer(inner))
 
 
+
+
+def _process_achievement_body(body_raw: str) -> str:
+    def repl_block(m):
+        inner = m.group(1)
+        items = [l.strip() for l in inner.split("\n") if l.strip()]
+        if not items:
+            return ""
+        parts = []
+        for i, item in enumerate(items):
+            parts.append(f'<div class="debut-achievement-list-item">{item}</div>')
+            if i < len(items) - 1:
+                parts.append('<div class="debut-achievement-list-divider"></div>')
+        return '<div class="debut-achievement-list">\n' + "\n".join(parts) + '\n</div>'
+
+    body = re.sub(r"\[\s*\n([\s\S]*?)\n\s*\]", repl_block, body_raw)
+    body = re.sub(r"^\s*\[(.+?)\]\s*$", lambda m: f'<div class="debut-achievement-list">\n<div class="debut-achievement-list-item">{m.group(1)}</div>\n</div>', body, flags=re.MULTILINE)
+    return body
 def debut_achieve_replacer(match):
-    inner = match.group(1)
+    open_slash = (match.group(1) or "").strip()
+    inner = match.group(2)
+    close_slash = (match.group(3) or "").strip()
     lines = inner.split("\n")
     title = lines[0].strip()
     if title.startswith("\\"):
         title = ""
-        lines[0] = lines[0][1:] if lines[0].startswith("\\") else lines[0]
-        lines[0] = lines[0].strip()
-    body = "\n".join(lines[1:] if title else lines).strip()
-    body = re.sub(
-        r"\[\n([\s\S]*?)\n\]",
-        lambda m: '<div class="debut-achievement-list">\n' +
-            "\n".join(
-                f'<div class="debut-achievement-list-item">{l.strip()}</div>'
-                for l in m.group(1).strip().split("\n") if l.strip()
-            ).replace(
-                '</div>\n<div class="debut-achievement-list-item">',
-                '</div>\n<div class="debut-achievement-list-divider"></div>\n<div class="debut-achievement-list-item">'
-            ) +
-            '\n</div>',
-        body,
-    )
-    body = re.sub(
-        r"^\s*\[(.+?)\]\s*$",
-        lambda m: f'<div class="debut-achievement-list">\n<div class="debut-achievement-list-item">{m.group(1).strip()}</div>\n</div>',
-        body,
-        flags=re.MULTILINE,
-    )
+        lines[0] = lines[0].replace("\\", "", 1).strip()
+    body_raw = "\n".join(lines[1:] if title else lines).strip()
+    body = _process_achievement_body(body_raw)
+    title_html = f'<div class="debut-window-title">{title}</div>\n\n' if title else ""
+    is_oct = bool(open_slash or close_slash)
+    classes = ["debut-achievement"]
+    if is_oct:
+        classes.append("debut-window-oct")
+    frame = '<div class="debut-window-frame" aria-hidden="true"><span class="debut-window-surface"></span></div>\n\n' if is_oct else ""
+    return make_window(" ".join(classes), frame + debut_subs_replacer(title_html + body))
 
-    title_html = f'<div class="debut-achievement-title">{title}</div>\n\n' if title else ""
-    return make_window("debut-achievement", debut_subs_replacer(title_html + body))
-
-
-def safe_html(text):
-    """Escape HTML special characters but preserve existing HTML tags."""
-    parts = re.split(r'(<[^>]*>)', text)
-    result = []
-    for i, part in enumerate(parts):
-        if i % 2 == 1:
-            result.append(part)
-        else:
-            result.append(html.escape(part))
-    return ''.join(result)
-
-
-# =========================================================
-# FOOTNOTES
-# =========================================================
-
-# The same custom-tag replacements the main pipeline applies to
-# chapter text, kept here so footnote content gets identical
-# formatting when it is rendered into the tooltip and the bottom card.
-FOOTNOTE_TAG_REPLACEMENTS = [
-    (re.compile(r"\$\$(.*?)\$\$", re.DOTALL), r'<span class="handwritten">\1</span>'),
-    (re.compile(r"\$s(.+?)s\$", re.DOTALL), lambda m: smoke_replacer(m)),
-    (re.compile(r"\$a(.+?)a\$", re.DOTALL), lambda m: aurora_replacer(m)),
-    (re.compile(r"\$g(.+?)g\$", re.DOTALL), r'<span class="gold-text">\1</span>'),
-    (re.compile(r"\$\*(.+?)\*\$", re.DOTALL), r'<span class="sparkle-text">\1</span>'),
-    (re.compile(r"\$\((.+?)\)\$", re.DOTALL), r'<span class="moon-text">\1</span>'),
-    (re.compile(r"\$ag(.+?)ag\$", re.DOTALL), lambda m: silver_replacer(m)),
-    (re.compile(r"\$wo(.+?)wo\$", re.DOTALL), r'<span class="outline-white">\1</span>'),
-    (re.compile(r"\$bo(.+?)bo\$", re.DOTALL), r'<span class="outline-black">\1</span>'),
-    (re.compile(r"\$lat(.+?)lat\$", re.DOTALL), r'<span class="lato">\1</span>'),
-    (re.compile(r"\$sst(.+?)sst\$", re.DOTALL), r'<span class="nanum-barun-gothic">\1</span>'),
-    (re.compile(r"\$ips(.+?)ips\$", re.DOTALL), r'<span class="ibm-plex-sans">\1</span>'),
-    (re.compile(r"\$lop(.*?)lop\$", re.DOTALL), r'<span class="lop">\1</span>'),
-    (re.compile(r"\$smm(.*?)smm\$", re.DOTALL), r'<span class="monastery">\1</span>'),
-    (re.compile(r"\$wnt(.*?)wnt\$", re.DOTALL), r'<span class="wash">\1</span>'),
-    (re.compile(r"\$tst(.*?)tst\$", re.DOTALL), r'<span class="train-station">\1</span>'),
-    (re.compile(r"\$100y(.*?)100y\$", re.DOTALL), r'<span class="joseon-100year">\1</span>'),
-    (re.compile(r"\$hsb(.*?)hsb\$", re.DOTALL), r'<span class="twinklecasino">\1</span>'),
-    (re.compile(r"#hx\(([^)]+)\)(.*?)hx#", re.DOTALL),
-     lambda m: f'<span style="color:{m.group(1)}">{m.group(2)}</span>'),
-    (re.compile(r"\$hxo\(([^)]+)\)(.*?)hxo#", re.DOTALL),
-     lambda m: f'<span class="hex-outline{" ch1-darkness-title" if " ".join(m.group(2).split()) == "[Prophecy of the Apocalypse: Darkness Exploration Records]" else ""}" style="--hxo-color:{m.group(1)}">{m.group(2)}</span>'),
-    (re.compile(r"\$hxa\(([^)]+)\)\(([^)]+)\)\(([^)]+)\)(.*?)hxa\$", re.DOTALL),
-     lambda m: hex_aurora_replacer(m)),
-    (re.compile(r"\$hxas\(([^)]+)\)\(([^)]+)\)\(([^)]+)\)(.*?)hxas\$", re.DOTALL),
-     lambda m: hex_aurora_static_replacer(m)),
-    (re.compile(r"\$hxau\(([^)]+)\)\(([^)]+)\)\(([^)]+)\)(.*?)hxau\$", re.DOTALL),
-     lambda m: hex_aurora_up_replacer(m)),
-    (re.compile(r"\$hxaus\(([^)]+)\)\(([^)]+)\)\(([^)]+)\)(.*?)hxaus\$", re.DOTALL),
-     lambda m: hex_aurora_up_static_replacer(m)),
-    (re.compile(r"\|<(.+?)<\|", re.DOTALL), lambda m: scroll_replacer(m, "left")),
-    (re.compile(r"\|>(.+?)>\|", re.DOTALL), lambda m: scroll_replacer(m, "right")),
-]
-
-
-def render_footnote_text(text):
-    """Render footnote content with the same formatting as chapter text."""
-    text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
-    text = re.sub(r"\*(.+?)\*", r"<em>\1</em>", text)
-
-    # Protect link URLs (which may contain _ [ ] ( ) etc.) from the tag
-    # replacements below, then restore the built <a> tags afterwards.
-    link_placeholders = {}
-
-    def save_markdown_link(m):
-        key = f"\x00FN-L{len(link_placeholders)}\x00"
-        link_placeholders[key] = f'<a href="{m.group(2).strip()}">{m.group(1).strip()}</a>'
-        return key
-
-    def save_bare_url(m):
-        key = f"\x00FN-L{len(link_placeholders)}\x00"
-        url = m.group(1)
-        link_placeholders[key] = f'<a href="{url}">{url}</a>'
-        return key
-
-    text = re.sub(r"(?<!!)\[([^\]]+)\]\(([^)]+)\)", save_markdown_link, text)
-    text = re.sub(r"(?<![\"'>])(https?://[^\s<>\"')]+)", save_bare_url, text)
-
-    for pattern, repl in SIMPLE_REPLACEMENTS:
-        text = pattern.sub(repl, text)
-    for pattern, repl in FOOTNOTE_TAG_REPLACEMENTS:
-        text = pattern.sub(repl, text)
-    text = fix_underline(text)
-    text = text.replace('\n\n', '<br><br>')
-    text = text.replace('\n', '<br>')
-
-    for key, val in link_placeholders.items():
-        text = text.replace(key, val)
-    return text
-
-
-def fix_underline(text):
-    """Convert [text]{.underline} to <span class="underline">text</span>.
-    Uses bracket-depth counting to correctly handle nested brackets."""
-    while True:
-        marker = "{.underline}"
-        idx = text.find(marker)
-        if idx == -1:
-            break
-        close_bracket = idx - 1
-        if close_bracket < 0 or text[close_bracket] != "]":
-            break
-        depth = 1
-        pos = close_bracket - 1
-        while pos >= 0 and depth > 0:
-            ch = text[pos]
-            if ch == "]":
-                depth += 1
-            elif ch == "[":
-                depth -= 1
-            pos -= 1
-        if depth != 0:
-            break
-        open_bracket = pos + 1
-        inner = text[open_bracket + 1 : close_bracket]
-        text = (
-            text[:open_bracket]
-            + '<span class="underline">'
-            + inner
-            + "</span>"
-            + text[idx + len(marker) :]
-        )
-    return text
 
 
 def sms_window_replacer(match):
@@ -1335,14 +1233,18 @@ def comment_window_replacer(match):
                     f'<span class="reply-body">{text}</span></div>'
                 )
         html_parts.append('</div>')
-    return make_window("alert-window", "\n\n".join(html_parts),
+    classes = ["alert-window"]
+    if getattr(match, "oct", False):
+        classes.append("debut-window-oct")
+    frame = '<div class="debut-window-frame" aria-hidden="true"><span class="debut-window-surface"></span></div>\n\n' if getattr(match, "oct", False) else ""
+    return make_window(" ".join(classes), frame + "\n\n".join(html_parts),
                        "comment-window-left" if getattr(match, "left", False) else None)
 
 
 def _comment_window_markers():
     return (
-        re.compile(r"^[ \t]*★\$(?:[ \t]+left)?[ \t]*$", re.MULTILINE),
-        re.compile(r"^[ \t]*\$★\s*$", re.MULTILINE),
+        re.compile(r"^[ \t]*★\\$\\/?(?:[ \t]+left)?[ \t]*$", re.MULTILINE),
+        re.compile(r"^[ \t]*\\/?\\$★\\s*$", re.MULTILINE),
     )
 
 
@@ -1372,9 +1274,10 @@ def _outermost_comment_windows(text):
 class _CommentWindowMatch:
     """Shim exposing match.group(1) to comment_window_replacer."""
 
-    def __init__(self, text, left=False):
+    def __init__(self, text, left=False, oct=False):
         self._text = text
         self.left = left
+        self.oct = oct
 
     def group(self, n=0):
         if n in (0, 1):
@@ -1404,8 +1307,10 @@ def replace_comment_windows(text, replacer):
             out.append(body[last:open_start])
             inner = body[open_end:close_start]
             masked_inner, subs = mask(inner)
-            left = body[open_start:open_end].strip().endswith("left")
-            html = replacer(_CommentWindowMatch(masked_inner, left))
+            open_text = body[open_start:open_end]
+            left = open_text.strip().endswith("left")
+            oct = "/" in open_text
+            html = replacer(_CommentWindowMatch(masked_inner, left, oct))
             for key, val in subs.items():
                 html = html.replace(key, val)
             counter[0] += 1

@@ -58,12 +58,12 @@ def copy_illustrations():
 # DEBUT-SPECIFIC REGEX (star windows)
 # =========================================================
 
-DEBUT_WINDOW_RE = re.compile(r"★-\n(.*?)\n-★", re.DOTALL)
-DEBUT_ALERT_RE = re.compile(r"★!\n(.*?)\n!★", re.DOTALL)
-DEBUT_ACHIEVE_RE = re.compile(r"★=\n(.*?)\n=★", re.DOTALL)
+DEBUT_WINDOW_RE = re.compile(r"★-(/?)([^\n]*)\n(.*?)\n(/?)-★", re.DOTALL)
+DEBUT_ALERT_RE = re.compile(r"★!(/?)[ \t]*\n(.*?)\n(/?)!★", re.DOTALL)
+DEBUT_ACHIEVE_RE = re.compile(r"★=(/?)[ \t]*\n(.*?)\n(/?)=★", re.DOTALL)
 
 SMS_WINDOW_RE = re.compile(r"★:\n([\s\S]*?)\n:★", re.DOTALL)
-COMMENT_WINDOW_RE = re.compile(r"★\$\n([\s\S]*?)\n\$★", re.DOTALL)
+COMMENT_WINDOW_RE = re.compile(r"★\$[ \t]*\n([\s\S]*?)\n\$★", re.DOTALL)
 
 STATIC_ILLUSTRATION_RE = re.compile(
     r'!\[[^\n]*\]\([^\n)]*\.(?:webp|jpe?g|png|gif|avif)(?:\s+"[^"]*")?\)',
@@ -76,7 +76,10 @@ STATIC_ILLUSTRATION_RE = re.compile(
 # =========================================================
 
 def debut_window_replacer(match):
-    inner = match.group(1)
+    open_slash = (match.group(1) or "").strip()
+    mods = match.group(2) or ""
+    inner = match.group(3)
+    close_slash = (match.group(4) or "").strip()
     lines = inner.split("\n")
     title = lines[0].strip()
     if title.startswith("\\"):
@@ -95,95 +98,51 @@ def debut_window_replacer(match):
                 body_lines.append(line)
     body = "\n".join(body_lines).strip()
     title_html = f'<div class="debut-window-title">{title}</div>\n\n' if title else ""
-    return bw.make_window("debut-window", bw.debut_subs_replacer(title_html + body))
+    classes = ["debut-window"]
+    is_oct = bool(open_slash or close_slash or re.search(r"\boct\b", mods, re.IGNORECASE))
+    if is_oct:
+        classes.append("debut-window-oct")
+    frame = '<div class="debut-window-frame" aria-hidden="true"><span class="debut-window-surface"></span></div>\n\n' if is_oct else ""
+    return bw.make_window(" ".join(classes), frame + bw.debut_subs_replacer(title_html + body))
 
 
 def debut_alert_replacer(match):
-    inner = match.group(1)
-    if inner.lstrip().startswith("<p align="):
-        inner = re.sub(r'^\s*<p\s+align="center">\s*', '', inner)
-        return bw.make_window("debut-alert debut-alert-center", bw.debut_subs_replacer(inner))
-    return bw.make_window("debut-alert", bw.debut_subs_replacer(inner))
+    open_slash = (match.group(1) or "").strip()
+    inner = match.group(2).strip()
+    close_slash = (match.group(3) or "").strip()
+    inner = debut_subs_replacer(inner)
+    is_oct = bool(open_slash or close_slash)
+    classes = ["debut-alert"]
+    # Check for centering marker
+    if inner.startswith("::c::"):
+        inner = inner[5:].strip()
+        classes.append("debut-alert-center")
+    if is_oct:
+        classes.append("debut-window-oct")
+    frame = '<div class="debut-window-frame" aria-hidden="true"><span class="debut-window-surface"></span></div>\n\n' if is_oct else ""
+    return make_window(" ".join(classes), frame + debut_subs_replacer(inner))
+
 
 
 def debut_achieve_replacer(match):
-    import re
-    inner = match.group(1)
+    open_slash = (match.group(1) or "").strip()
+    inner = match.group(2)
+    close_slash = (match.group(3) or "").strip()
     lines = inner.split("\n")
     title = lines[0].strip()
     if title.startswith("\\"):
         title = ""
-        lines[0] = lines[0][1:] if lines[0].startswith("\\") else lines[0]
-        lines[0] = lines[0].strip()
-    body = "\n".join(lines[1:] if title else lines).strip()
-    body = re.sub(
-        r"\[\n([\s\S]*?)\n\]",
-        lambda m: '<div class="debut-achievement-list">\n' +
-            "\n".join(
-                f'<div class="debut-achievement-list-item">{l.strip()}</div>'
-                for l in m.group(1).strip().split("\n") if l.strip()
-            ).replace(
-                '</div>\n<div class="debut-achievement-list-item">',
-                '</div>\n<div class="debut-achievement-list-divider"></div>\n<div class="debut-achievement-list-item">'
-            ) +
-            '\n</div>',
-        body,
-    )
-    body = re.sub(
-        r"^\s*\[(.+?)\]\s*$",
-        lambda m: f'<div class="debut-achievement-list">\n<div class="debut-achievement-list-item">{m.group(1).strip()}</div>\n</div>',
-        body,
-        flags=re.MULTILINE,
-    )
+        lines[0] = lines[0].replace("\\", "", 1).strip()
+    body_raw = "\n".join(lines[1:] if title else lines).strip()
+    body = _process_achievement_body(body_raw)
+    title_html = f'<div class="debut-window-title">{title}</div>\n\n' if title else ""
+    is_oct = bool(open_slash or close_slash)
+    classes = ["debut-achievement"]
+    if is_oct:
+        classes.append("debut-window-oct")
+    frame = '<div class="debut-window-frame" aria-hidden="true"><span class="debut-window-surface"></span></div>\n\n' if is_oct else ""
+    return make_window(" ".join(classes), frame + debut_subs_replacer(title_html + body))
 
-    title_html = f'<div class="debut-achievement-title">{title}</div>\n\n' if title else ""
-    return bw.make_window("debut-achievement", bw.debut_subs_replacer(title_html + body))
-
-
-def safe_html(text):
-    """Escape HTML special characters but preserve existing HTML tags."""
-    parts = re.split(r'(<[^>]*>)', text)
-    result = []
-    for i, part in enumerate(parts):
-        if i % 2 == 1:
-            result.append(part)
-        else:
-            result.append(html.escape(part))
-    return ''.join(result)
-
-
-def fix_underline(text):
-    """Convert [text]{.underline} to <span class="underline">text</span>.
-    Uses bracket-depth counting to correctly handle nested brackets."""
-    while True:
-        marker = "{.underline}"
-        idx = text.find(marker)
-        if idx == -1:
-            break
-        close_bracket = idx - 1
-        if close_bracket < 0 or text[close_bracket] != "]":
-            break
-        depth = 1
-        pos = close_bracket - 1
-        while pos >= 0 and depth > 0:
-            ch = text[pos]
-            if ch == "]":
-                depth += 1
-            elif ch == "[":
-                depth -= 1
-            pos -= 1
-        if depth != 0:
-            break
-        open_bracket = pos + 1
-        inner = text[open_bracket + 1 : close_bracket]
-        text = (
-            text[:open_bracket]
-            + '<span class="underline">'
-            + inner
-            + "</span>"
-            + text[idx + len(marker) :]
-        )
-    return text
 
 
 def sms_window_replacer(match):
