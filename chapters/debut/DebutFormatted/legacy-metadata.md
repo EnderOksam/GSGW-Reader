@@ -66,8 +66,8 @@ Description
 └└ Nested Reply
 $★
 
-★-
+★-/
 Title
 [This is a "Debut window"]
 Content
--★
+/-★

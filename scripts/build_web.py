@@ -1238,6 +1238,18 @@ def fix_underline(text):
     return text
 
 
+def safe_html(text):
+    """Escape HTML special characters but preserve existing HTML tags."""
+    parts = re.split(r'(<[^>]*>)', text)
+    result = []
+    for i, part in enumerate(parts):
+        if i % 2 == 1:
+            result.append(part)
+        else:
+            result.append(html.escape(part))
+    return ''.join(result)
+
+
 def sms_window_replacer(match):
     inner = match.group(1)
     lines = inner.split("\n")

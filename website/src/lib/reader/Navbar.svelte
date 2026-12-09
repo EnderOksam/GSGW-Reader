@@ -78,7 +78,7 @@
   let snippetCopied = $state(false);
   let snippetPrimaryColor = $state("oklch(var(--p))");
 
-  const WINDOW_SETTINGS_DEFAULTS = { customTextColors: true, braunColor: false, brightGrayText: false, dmbDerStyle: true, paperStyle: true, animatedText: true, miscStyle: true, crtStyle: true, debutStyle: true, boldLarge: true, hrStars: false, scareScrollLock: true, windowGutter: -32, textGutter: 0 };
+  const WINDOW_SETTINGS_DEFAULTS = { customTextColors: true, braunColor: false, brightGrayText: false, dmbDerStyle: true, paperStyle: true, animatedText: true, miscStyle: true, crtStyle: true, debutStyle: true, debutOct: true, boldLarge: true, hrStars: false, scareScrollLock: true, windowGutter: -32, textGutter: 0 };
   const TEXT_GUTTER_MIN = -68;
   const WINDOW_GUTTER_MIN = -50;
   function loadWindowSettings(): typeof WINDOW_SETTINGS_DEFAULTS {
@@ -123,6 +123,7 @@
     { attr: "data-ws-misc-plaintext", get: (s: typeof windowSettings) => !s.miscStyle },
     { attr: "data-ws-crt-plaintext", get: (s: typeof windowSettings) => !s.crtStyle },
     { attr: "data-ws-debut-plaintext", get: (s: typeof windowSettings) => !s.debutStyle },
+    { attr: "data-ws-debut-original", get: (s: typeof windowSettings) => !s.debutOct },
     { attr: "data-ws-no-anim", get: (s: typeof windowSettings) => !s.animatedText },
     { attr: "data-ws-no-bold-large", get: (s: typeof windowSettings) => !s.boldLarge },
     { attr: "data-ws-hr-stars", get: (s: typeof windowSettings) => s.hrStars },
@@ -481,6 +482,25 @@
       ${winPins}
       ${rasterSafeCss}
     `;
+    // The SVG export has no body ancestor, so preserve oct variables that its
+    // border pseudo-elements would otherwise lose when the CSS is cloned.
+    const octProperties = ["--oct-cut", "--debut-oct-corner", "--debut-oct-background", "--debut-oct-border", "--debut-oct-inner-border", "--debut-oct-glow", "--debut-oct-inset-glow"];
+    for (const el of snippetPreviewEl.querySelectorAll<HTMLElement>(".debut-window-oct")) {
+      // A selection starting inside the window can omit its empty frame.
+      if (!el.querySelector(":scope > .debut-window-frame")) {
+        el.insertAdjacentHTML("afterbegin", '<div class="debut-window-frame" aria-hidden="true"><span class="debut-window-surface"></span></div>');
+      }
+      for (const prop of octProperties) el.style.removeProperty(prop);
+      const style = getComputedStyle(el);
+      const values = octProperties.map((prop) => ({ prop, value: style.getPropertyValue(prop) }));
+      for (const { prop, value } of values) {
+        if (value) el.style.setProperty(prop, value);
+      }
+    }
+    // Refresh computed layout after copying corner variables for a new capture.
+    for (const el of snippetPreviewEl.querySelectorAll<HTMLElement>(".debut-window-oct")) {
+      el.replaceWith(el.cloneNode(true));
+    }
     // Belt and braces: these three windows get all of their spacing from padding, and
     // they're the only windows with no other visual treatment.
     for (const el of snippetPreviewEl.querySelectorAll<HTMLElement>(".padding-window, .braun-tv-text, .braun-doll-text")) {
@@ -1377,7 +1397,10 @@
         />
         {#if winGroupVisible.debut}
           {#each DEBUT_WINDOWS as key}
-            <WindowSample label={winBySyntax[key].name} cls={winBySyntax[key].cls} html={winBySyntax[key].html} pad={windowPad} />
+            {@const sample = winBySyntax[windowSettings.debutStyle ? key.replace("...", "/.../") : key]}
+            <div class="debut-setting-preview">
+              <WindowSample label={winBySyntax[key].name} cls={sample.cls} html={sample.html} pad={windowPad} />
+            </div>
           {/each}
         {/if}
         <MarginToggle
@@ -1463,6 +1486,14 @@
           <span class="text-[11px] font-bold uppercase tracking-widest text-base-content/40">Misc.</span>
           <div class="h-px flex-1 bg-base-content/10"></div>
         </div>
+        {#if bookSlug === "debut"}
+          <WindowToggle
+            label="DoD window shape"
+            labels={["Octagonal", "Rectangular"]}
+            value={windowSettings.debutOct}
+            onChange={(v) => (windowSettings.debutOct = v)}
+          />
+        {/if}
         <WindowToggle
           label="Divider type"
           labels={["* * *", "Line"]}

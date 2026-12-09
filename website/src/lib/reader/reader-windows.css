@@ -1217,8 +1217,9 @@
 }
 
 /* Titles and labels collapse to bold lines. */
-[data-ws-debut-plaintext] .reader-container .debut-window.debut-window .debut-window-title,
+[data-ws-debut-plaintext] .reader-container .debut-window.debut-window.debut-window .debut-window-title,
 [data-ws-debut-plaintext] .reader-container .debut-window.debut-window .debut-window-label,
+[data-ws-debut-plaintext] .reader-container .debut-achievement.debut-achievement.debut-achievement .debut-window-title,
 [data-ws-debut-plaintext] .reader-container .debut-achievement.debut-achievement .debut-achievement-title {
   position: static;
   display: block;
@@ -1279,17 +1280,42 @@
   text-align: inherit;
 }
 
+/* Reader preference: retain the window palette with original square corners. */
+[data-ws-debut-original] .reader-container .debut-window-oct {
+  --debut-oct-corner: 0px;
+}
+
+[data-ws-debut-original] .reader-container .debut-window.debut-window.debut-window-oct > .debut-window-title {
+  --oct-cut: 0px;
+}
+
+/* Styled examples always demonstrate octagonal windows. */
+.debut-setting-preview .reader-container .debut-window-oct {
+  --debut-oct-corner: 20px;
+}
+
+.debut-setting-preview .reader-container .debut-window.debut-window.debut-window-oct > .debut-window-title {
+  --oct-cut: 8px;
+}
+
 /* Octagonal debut window. */
 [data-ws-debut-plaintext] .reader-container .debut-window-oct > .debut-window-frame {
   display: none;
 }
 
 [data-ws-debut-plaintext] .reader-container .debut-window.debut-window.debut-window-oct > .debut-window-title {
+  clip-path: none;
+  filter: none;
   width: auto;
   max-width: none;
   margin: 0;
   top: auto;
   transform: none;
+}
+
+[data-ws-debut-plaintext] .reader-container .debut-window.debut-window.debut-window-oct > .debut-window-title::before {
+  display: none;
+  content: none;
 }
 
 /* Inline sub chips render as plain bold text. */

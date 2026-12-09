@@ -72,10 +72,10 @@ $★
 
 ![](commentwindow_epub.webp)
 
-★-
+★-/
 Title
 [This is a "Debut window"]
 Content
--★
+/-★
 
 ![](debutwindow_epub.webp)

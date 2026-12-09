@@ -375,7 +375,16 @@
                       </div>
                     {:else}
                       <div class="debut-preview-window">
-                        <div class="debut-preview-title">[Name: Park Moondae (Ryu Gunwoo)]</div>
+                        <svg class="debut-preview-frame" viewBox="0 0 320 240" preserveAspectRatio="none" aria-hidden="true">
+                          <polygon points="12,0 308,0 320,12 320,228 308,240 12,240 0,228 0,12" fill="#28272d" stroke="rgba(255,255,255,0.85)" stroke-width="2" vector-effect="non-scaling-stroke" />
+                          <polygon points="17,6 303,6 314,17 314,223 303,234 17,234 6,223 6,17" fill="none" stroke="rgba(255,255,255,0.45)" vector-effect="non-scaling-stroke" />
+                        </svg>
+                        <div class="debut-preview-title">
+                          <svg class="debut-preview-title-frame" viewBox="0 0 220 16" preserveAspectRatio="none" aria-hidden="true">
+                            <polygon points="3,0 217,0 220,3 220,13 217,16 3,16 0,13 0,3" fill="#28272d" stroke="rgba(255,255,255,0.8)" vector-effect="non-scaling-stroke" />
+                          </svg>
+                          <span class="debut-preview-title-text">[Name: Park Moondae (Ryu Gunwoo)]</span>
+                        </div>
                         <div class="debut-preview-body">
                           <p>Level: 0</p>
                           <p>Title: None</p>
@@ -665,20 +674,22 @@
     position: relative;
     width: 100%;
     margin: 1rem auto;
-    border: 2px solid rgba(255, 255, 255, 0.85);
-    background: #28272d;
+    isolation: isolate;
+    border: 2px solid transparent;
     padding: 1.5rem 1rem 1rem;
     color: #f2f2f2;
     text-align: center;
-    box-shadow: 0 0 10px rgba(255, 255, 255, 0.3), inset 0 0 20px rgba(255, 255, 255, 0.07);
   }
 
-  .debut-preview-window::before {
+  .debut-preview-frame {
     position: absolute;
-    inset: 6px;
-    border: 1px solid rgba(255, 255, 255, 0.45);
-    content: "";
+    inset: -2px;
+    z-index: -1;
+    width: calc(100% + 4px);
+    height: calc(100% + 4px);
+    overflow: visible;
     pointer-events: none;
+    filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.3));
   }
 
   .debut-preview-title {
@@ -687,9 +698,8 @@
     left: 50%;
     max-width: calc(100% - 1rem);
     transform: translateX(-50%);
-    overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.8);
-    background: #28272d;
+    isolation: isolate;
+    border: 1px solid transparent;
     padding: 0.05rem 0.55rem;
     color: #f2f2f2;
     font-size: 8px;
@@ -698,6 +708,22 @@
     text-overflow: ellipsis;
     text-transform: uppercase;
     white-space: nowrap;
+  }
+
+  .debut-preview-title-text {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .debut-preview-title-frame {
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    width: calc(100% + 2px);
+    height: calc(100% + 2px);
+    overflow: visible;
+    pointer-events: none;
   }
 
   .debut-preview-body {
