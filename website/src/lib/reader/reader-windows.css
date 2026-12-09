@@ -1102,6 +1102,14 @@
   content: "– ";
 }
 
+[data-ws-paper-plaintext] .reader-container .note-window.bracket > p:not(:empty)::before {
+  content: "[";
+}
+
+[data-ws-paper-plaintext] .reader-container .note-window.bracket > p:not(:empty)::after {
+  content: "]";
+}
+
 [data-ws-paper-plaintext] .reader-container .sticky-window p,
 [data-ws-paper-plaintext] .reader-container .paper-boat p {
   margin: 0.6em 0;

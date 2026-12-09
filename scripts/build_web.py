@@ -119,7 +119,7 @@ AMPERSAND_WINDOW_RE = re.compile(r"&\$\n(.*?)\n\$&", re.DOTALL)
 
 NEW_PAGE_WINDOW_RE = re.compile(r"<pagebreak>[ \t]*\n(.*?)\n[ \t]*<\/pagebreak>", re.DOTALL)
 
-NOTE_WINDOW_RE = re.compile(r"![-]+(?:[ \t]+(plaintext))?\n(.*?)\n[-]+!", re.DOTALL)
+NOTE_WINDOW_RE = re.compile(r"![-]+(?:[ \t]+(plaintext|bracket))?\n(.*?)\n[-]+!", re.DOTALL)
 STICKY_WINDOW_RE = re.compile(r"!\$(?:[ \t]+(left))?\n(.*?)\n\$!", re.DOTALL)
 PAPER_BOAT_WINDOW_RE = re.compile(r"!pb(?: (?P<doc>doc))?\n(.*?)\npb!", re.DOTALL)
 BRAUN_WINDOW_RE = re.compile(r"!\[\n(.*?)\n\]!", re.DOTALL)
@@ -1005,7 +1005,7 @@ def record_window_replacer(match):
 
 def note_window_replacer(match):
 
-    extra_class = "plaintext" if match.group(1) else None
+    extra_class = match.group(1)
     inner = match.group(2)
 
     if inner.lstrip().startswith("\\"):

@@ -998,6 +998,14 @@ def transform_body(body: str, layout: LegacyLayout, image_sizes: dict[str, tuple
             for paragraph in node:
                 if paragraph.tag == "p" and (paragraph.text or len(paragraph)):
                     paragraph.text = "– " + (paragraph.text or "")
+        if {"note-window", "bracket"} <= cls:
+            for paragraph in node:
+                if paragraph.tag == "p" and (paragraph.text or len(paragraph)):
+                    paragraph.text = "[" + (paragraph.text or "")
+                    if len(paragraph):
+                        paragraph[-1].tail = (paragraph[-1].tail or "") + "]"
+                    else:
+                        paragraph.text += "]"
         if "comment" in cls:
             node.text = "- " + (node.text or "")
         if "reply-icon" in cls:

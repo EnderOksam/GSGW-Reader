@@ -88,6 +88,16 @@ Second paragraph.
 -!
 ```
 
+Use `bracket` instead of `plaintext` to surround each paragraph (including the title paragraph) with square brackets, such as `[Text here]`. Brackets appear only when **Paper windows → Plaintext** is selected, and in the Legacy EPUB. Styled notes and Styled EPUB output have no added brackets:
+
+```text
+!- bracket
+First paragraph.
+
+Second paragraph.
+-!
+```
+
 To force all text in a sticky note to align left, add `left` to its opening marker:
 
 ```text

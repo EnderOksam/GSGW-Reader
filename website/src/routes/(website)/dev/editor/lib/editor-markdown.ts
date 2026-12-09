@@ -771,10 +771,10 @@ export function preprocessMarkdown(text: string, book: string = "gsgw"): string 
 
   s = s.replace(/&\$\n(.*?)\n\$&/gs, (_: string, inner: string) => makeWindow("followup-window", inner));
 
-  s = s.replace(/![-]+(?:[ \t]+(plaintext))?\n(.*?)\n[-]+!/gs, (_: string, plaintext: string | undefined, inner: string) => {
+  s = s.replace(/![-]+(?:[ \t]+(plaintext|bracket))?\n(.*?)\n[-]+!/gs, (_: string, cls: string | undefined, inner: string) => {
     const noMeta = inner.trimStart().startsWith("\\");
     if (noMeta) inner = inner.replace("\\", "");
-    const extra = [plaintext, noMeta ? "no-meta" : undefined].filter(Boolean).join(" ");
+    const extra = [cls, noMeta ? "no-meta" : undefined].filter(Boolean).join(" ");
     return makeWindow("note-window", inner, extra || undefined);
   });
 

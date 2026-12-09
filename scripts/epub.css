@@ -1698,9 +1698,9 @@ body .smoke-text.smoke-text b {
   box-shadow: 0 0 0 6px #c2c2c2, 0 0 0 8px #666666 !important;
 }
 
-.alert-window .comment-post-header {
+html body .alert-window .comment-post-header {
   padding: 1.25rem 1.5rem 0.75rem;
-  border-bottom: 1px solid #cccccc;
+  border-bottom: 1px solid #cccccc !important;
 }
 
 .alert-window .comment-post-title {
@@ -1724,10 +1724,13 @@ body .smoke-text.smoke-text b {
   padding: 0.5rem 1.25rem 1rem;
 }
 
-.alert-window .comment {
+html body .alert-window .comment {
   padding: 0.5rem 0.6rem;
   margin: 0.7rem 0;
-  background: #eaeaea !important;
+  /* Keep the pale fill behind forced-black text when readers recolor solid
+     backgrounds in night mode, matching the outer alert-window treatment. */
+  background-color: #eaeaea !important;
+  background-image: linear-gradient(#eaeaea, #eaeaea) !important;
   border: 1px solid #cccccc !important;
   border-radius: 7px;
   font-size: 0.92em;
@@ -1753,7 +1756,8 @@ body .smoke-text.smoke-text b {
 
 .alert-window .comment-reply.depth-1 {
   margin-left: 1.2rem;
-  background: #d4d4d4 !important;
+  background-color: #d4d4d4 !important;
+  background-image: linear-gradient(#d4d4d4, #d4d4d4) !important;
   color: #000000 !important;
   -webkit-text-fill-color: #000000 !important;
   border: 1px solid #bdbdbd !important;
@@ -1761,7 +1765,8 @@ body .smoke-text.smoke-text b {
 
 .alert-window .comment-reply.depth-2 {
   margin-left: 2rem;
-  background: #c9c9c9 !important;
+  background-color: #c9c9c9 !important;
+  background-image: linear-gradient(#c9c9c9, #c9c9c9) !important;
   color: #000000 !important;
   -webkit-text-fill-color: #000000 !important;
   border: 1px solid #adadad !important;
@@ -1769,7 +1774,8 @@ body .smoke-text.smoke-text b {
 
 .alert-window .comment-reply.depth-3 {
   margin-left: 2.8rem;
-  background: #bfbfbf !important;
+  background-color: #bfbfbf !important;
+  background-image: linear-gradient(#bfbfbf, #bfbfbf) !important;
   color: #000000 !important;
   -webkit-text-fill-color: #000000 !important;
   border: 1px solid #999999 !important;
