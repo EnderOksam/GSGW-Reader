@@ -1203,6 +1203,16 @@ def render_footnote_text(text):
         text = text.replace(key, val)
     return text
 
+def safe_html(text):
+    """Escape HTML special characters but preserve existing HTML tags."""
+    parts = re.split(r'(<[^>]*>)', text)
+    result = []
+    for i, part in enumerate(parts):
+        if i % 2 == 1:
+            result.append(part)
+        else:
+            result.append(html.escape(part))
+    return ''.join(result)
 
 def fix_underline(text):
     """Convert [text]{.underline} to <span class="underline">text</span>.
@@ -1374,8 +1384,8 @@ def comment_window_replacer(match):
 
 def _comment_window_markers():
     return (
-        re.compile(r"^[ \t]*★\\$\\/?(?:[ \t]+left)?[ \t]*$", re.MULTILINE),
-        re.compile(r"^[ \t]*\\/?\\$★\\s*$", re.MULTILINE),
+        re.compile(r"^[ \t]*★\$/?(?:[ \t]+left)?[ \t]*$", re.MULTILINE),
+        re.compile(r"^[ \t]*/?\$★[ \t]*$", re.MULTILINE),
     )
 
 

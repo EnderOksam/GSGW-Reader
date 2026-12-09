@@ -143,7 +143,8 @@ def debut_achieve_replacer(match):
     frame = '<div class="debut-window-frame" aria-hidden="true"><span class="debut-window-surface"></span></div>\n\n' if is_oct else ""
     return make_window(" ".join(classes), frame + debut_subs_replacer(title_html + body))
 
-
+safe_html = bw.safe_html
+fix_underline = bw.fix_underline
 
 def sms_window_replacer(match):
     inner = match.group(1)
