@@ -369,7 +369,7 @@
   data-illustration-style={prefs.config.illustrationStyle}
   class="min-h-screen w-full text-base-content relative transition-colors duration-200"
   style="
-    --chapter-font: {prefs.config.font}, serif; 
+    --chapter-font: {prefs.config.font}, 'Nanum Barun Gothic', serif;
     --chapter-strike-width: {prefs.config.font === 'Libron' ? '0.2ex' : '2px'};
     --chapter-strike-gap: {prefs.config.font === 'Libron' ? '0.3ex' : '16%'};
     --chapter-size: {prefs.config.fontSize}px; 

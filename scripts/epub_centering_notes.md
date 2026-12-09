@@ -94,6 +94,9 @@ adaptations, pending testing on the actual device:
   without creating EPUB archives. Font sources are pinned and cached under
   `scripts/epub/legacy_font_sources/`; commit the resulting font files.
 - Only `bare-window`, `braun-screen`, and `black-window` retain box styling.
+  In GSGW builds, bare windows require `true`; those without it retain their
+  text without a box. Debut builds keep all bare windows boxed. Notes marked
+  `plaintext` prefix every paragraph with a literal en dash, including the title.
   Bare/black boxes have one line of internal vertical padding (`1.5em`,
   matching the text line-height). Braun uses 2em text, two internal lines
   (`3em` at that size), natural wrapping/height, and avoids splitting a short
@@ -201,7 +204,7 @@ for device testing in the diagnostic book.
 
 | Website window | Legacy adaptation |
 | --- | --- |
-| `bare-window` | White rectangle, thin black border, centered text. |
+| `bare-window` | White rectangle, thin black border, centered text. GSGW requires `true`; Debut boxes all bare windows. Unmarked GSGW windows retain their text without a box. |
 | `black-window` | Black background, white centered text, thin gray border. |
 | `braun-screen` | Black screen, pure white centered VCR text at 2em, a thick gray frame, and two lines of internal padding. |
 | All other windows | Plaintext presentation; retain typography, markers and spacing, without box borders or backgrounds. |

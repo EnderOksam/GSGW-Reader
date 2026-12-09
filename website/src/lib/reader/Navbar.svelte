@@ -146,7 +146,7 @@
   ];
   const PAPER_WINDOWS = ["!-...-!", "!$...$!", "!pb...pb!"];
   const CRT_WINDOWS = ["![...]!", "+=...=+"];
-  const MISC_WINDOWS = ["+~...~+", "★:...:★", "★$...$★"];
+  const MISC_WINDOWS = ["+. .+", "+~...~+", "★:...:★", "★$...$★"];
   const DEBUT_WINDOWS = ["★-...-★", "★!...!★", "★=...=★", "}text}", "{text{", "}[!]text}", "{[!]text{"];
   const windowPad = $derived(Math.max(0, -windowSettings.windowGutter) + 24);
   const textPad = $derived(Math.max(0, -windowSettings.textGutter) + 24);
@@ -1543,7 +1543,7 @@
     <div
       bind:this={snippetPreviewEl}
       class="reader-container snippet-preview"
-      style="position: relative; z-index: 1; width: 600px; padding: 1.25em 2.25em 1.25em; border-radius: 12px; border: 1px solid color-mix(in oklch, currentColor 14%, transparent); --chapter-font: 'Alegreya', serif; --chapter-size: 18px; --chapter-weight: 450; --chapter-lh: 1.8; font-family: var(--chapter-font); font-size: var(--chapter-size); font-weight: var(--chapter-weight); line-height: var(--chapter-lh);"
+      style="position: relative; z-index: 1; width: 600px; padding: 1.25em 2.25em 1.25em; border-radius: 12px; border: 1px solid color-mix(in oklch, currentColor 14%, transparent); --chapter-font: 'Alegreya', 'Nanum Barun Gothic', serif; --chapter-size: 18px; --chapter-weight: 450; --chapter-lh: 1.8; font-family: var(--chapter-font); font-size: var(--chapter-size); font-weight: var(--chapter-weight); line-height: var(--chapter-lh);"
     >
       {@html capturedHtml}
 

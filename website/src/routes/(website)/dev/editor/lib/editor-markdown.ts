@@ -182,6 +182,8 @@ function glitchSubtleTokens(inner: string): string[] {
   inner = inner.replace(/\$tst(.*?)tst\$/gs, '<span class="train-station">$1</span>');
   inner = inner.replace(/\$100y(.*?)100y\$/gs, '<span class="joseon-100year">$1</span>');
   inner = inner.replace(/\$hsb(.*?)hsb\$/gs, '<span class="twinklecasino">$1</span>');
+  inner = inner.replace(/\$hlr(.*?)hlr\$/gs, '<span class="hanbitlibrary">$1</span>');
+  inner = inner.replace(/\$bgc(.*?)bgc\$/gs, '<span class="birthdaygift">$1</span>');
 
   inner = inner.replace(/\$cri(.+?)cri\$/gs, '<span class="macho">$1</span>');
   inner = inner.replace(/\$gps(.+?)gps\$/gs, '<span class="tenada">$1</span>');
@@ -402,6 +404,8 @@ const simpleInlineTags: [RegExp, string][] = [
   [/\$tst(.*?)tst\$/gs, '<span class="train-station">$1</span>'],
   [/\$100y(.*?)100y\$/gs, '<span class="joseon-100year">$1</span>'],
   [/\$hsb(.*?)hsb\$/gs, '<span class="twinklecasino">$1</span>'],
+  [/\$hlr(.*?)hlr\$/gs, '<span class="hanbitlibrary">$1</span>'],
+  [/\$bgc(.*?)bgc\$/gs, '<span class="birthdaygift">$1</span>'],
 
   [/\$tf(.*?)tf\$/gs, '<span class="chungju-kimsaeng">$1</span>'],
   [/\$tt(.*?)tt\$/gs, '<span class="mbc-1961">$1</span>'],
@@ -757,7 +761,7 @@ export function preprocessMarkdown(text: string, book: string = "gsgw"): string 
 
   s = s.replace(/\+\$\n(.*?)\n\$\+/gs, (_: string, inner: string) => makeWindow("plain-window", inner));
 
-  s = s.replace(/\+\.\n(.*?)\n\.\+/gs, (_: string, inner: string) => makeWindow("bare-window", inner));
+  s = s.replace(/\+\.(?:[ \t]+(true))?\n(.*?)\n\.\+/gs, (_: string, cls: string | undefined, inner: string) => makeWindow("bare-window", inner, cls));
 
   s = s.replace(/&[-]+\n(.*?)\n[-]+&/gs, (_: string, inner: string) => {
     const noMeta = inner.trimStart().startsWith("\\");
@@ -767,13 +771,14 @@ export function preprocessMarkdown(text: string, book: string = "gsgw"): string 
 
   s = s.replace(/&\$\n(.*?)\n\$&/gs, (_: string, inner: string) => makeWindow("followup-window", inner));
 
-  s = s.replace(/![-]+\n(.*?)\n[-]+!/gs, (_: string, inner: string) => {
+  s = s.replace(/![-]+(?:[ \t]+(plaintext|bracket))?\n(.*?)\n[-]+!/gs, (_: string, cls: string | undefined, inner: string) => {
     const noMeta = inner.trimStart().startsWith("\\");
     if (noMeta) inner = inner.replace("\\", "");
-    return makeWindow("note-window", inner, noMeta ? "no-meta" : undefined);
+    const extra = [cls, noMeta ? "no-meta" : undefined].filter(Boolean).join(" ");
+    return makeWindow("note-window", inner, extra || undefined);
   });
 
-  s = s.replace(/!\$\n(.*?)\n\$!/gs, (_: string, inner: string) => makeWindow("sticky-window", inner));
+  s = s.replace(/!\$(?:[ \t]+(left))?\n(.*?)\n\$!/gs, (_: string, left: string | undefined, inner: string) => makeWindow("sticky-window", inner, left ? "align-left" : undefined));
 
   s = s.replace(/!pb(?: (doc))?\n(.*?)\npb!/gs, (_: string, doc: string | undefined, inner: string) =>
     makeWindow("paper-boat", inner, doc ? "paper-boat-nanum-barun-gothic" : undefined));

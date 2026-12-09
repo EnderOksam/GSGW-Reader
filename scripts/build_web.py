@@ -111,7 +111,7 @@ WIKI_WINDOW_RE = re.compile(r"\+[-+]+\n(.*?)\n[-+]+\+", re.DOTALL)
 BLACK_WINDOW_RE = re.compile(r"\+[=]+\n(.*?)\n[=]+\+", re.DOTALL)
 SYSTEM_WINDOW_RE = re.compile(r"\+[~]+\n(.*?)\n[~]+\+", re.DOTALL)
 PLAIN_WINDOW_RE = re.compile(r"\+\$\n(.*?)\n\$\+", re.DOTALL)
-BARE_WINDOW_RE = re.compile(r"\+\.\n(.*?)\n\.\+", re.DOTALL)
+BARE_WINDOW_RE = re.compile(r"\+\.(?:[ \t]+(true))?\n(.*?)\n\.\+", re.DOTALL)
 
 RECORD_WINDOW_RE = re.compile(r"&[-]+\n(.*?)\n[-]+&", re.DOTALL)
 FOLLOWUP_WINDOW_RE = re.compile(r"\+\$\n(.*?)\n-\$", re.DOTALL)
@@ -119,8 +119,8 @@ AMPERSAND_WINDOW_RE = re.compile(r"&\$\n(.*?)\n\$&", re.DOTALL)
 
 NEW_PAGE_WINDOW_RE = re.compile(r"<pagebreak>[ \t]*\n(.*?)\n[ \t]*<\/pagebreak>", re.DOTALL)
 
-NOTE_WINDOW_RE = re.compile(r"![-]+\n(.*?)\n[-]+!", re.DOTALL)
-STICKY_WINDOW_RE = re.compile(r"!\$\n(.*?)\n\$!", re.DOTALL)
+NOTE_WINDOW_RE = re.compile(r"![-]+(?:[ \t]+(plaintext|bracket))?\n(.*?)\n[-]+!", re.DOTALL)
+STICKY_WINDOW_RE = re.compile(r"!\$(?:[ \t]+(left))?\n(.*?)\n\$!", re.DOTALL)
 PAPER_BOAT_WINDOW_RE = re.compile(r"!pb(?: (?P<doc>doc))?\n(.*?)\npb!", re.DOTALL)
 BRAUN_WINDOW_RE = re.compile(r"!\[\n(.*?)\n\]!", re.DOTALL)
 BRAUN_TV_TEXT_RE = re.compile(r"\$[Bb][Rr][Tt]\n(.*?)\n[Bb][Rr][Tt]\$", re.DOTALL)
@@ -379,6 +379,8 @@ SIMPLE_REPLACEMENTS = [
     (re.compile(r"\$tst(.*?)tst\$", re.DOTALL), r'<span class="train-station">\1</span>'),
     (re.compile(r"\$100y(.*?)100y\$", re.DOTALL), r'<span class="joseon-100year">\1</span>'),
     (re.compile(r"\$hsb(.*?)hsb\$", re.DOTALL), r'<span class="twinklecasino">\1</span>'),
+    (re.compile(r"\$hlr(.*?)hlr\$", re.DOTALL), r'<span class="hanbitlibrary">\1</span>'),
+    (re.compile(r"\$bgc(.*?)bgc\$", re.DOTALL), r'<span class="birthdaygift">\1</span>'),
 
 ]
 
@@ -712,6 +714,8 @@ def subtle_replacer(match, word_level=False):
     inner = re.sub(r"\$tst(.*?)tst\$", r'<span class="train-station">\1</span>', inner)
     inner = re.sub(r"\$100y(.*?)100y\$", r'<span class="joseon-100year">\1</span>', inner)
     inner = re.sub(r"\$hsb(.*?)hsb\$", r'<span class="twinklecasino">\1</span>', inner)
+    inner = re.sub(r"\$hlr(.*?)hlr\$", r'<span class="hanbitlibrary">\1</span>', inner)
+    inner = re.sub(r"\$bgc(.*?)bgc\$", r'<span class="birthdaygift">\1</span>', inner)
 
 
     inner = re.sub(r"#r(.+?)r#", r'<span class="text-red">\1</span>', inner)
@@ -1001,14 +1005,15 @@ def record_window_replacer(match):
 
 def note_window_replacer(match):
 
-    inner = match.group(1)
+    extra_class = match.group(1)
+    inner = match.group(2)
 
     if inner.lstrip().startswith("\\"):
         idx = inner.find("\\")
         inner = inner[:idx] + inner[idx + 1:]
-        return make_window("note-window", inner, "no-meta")
+        extra_class = " ".join(filter(None, [extra_class, "no-meta"]))
 
-    return make_window("note-window", inner)
+    return make_window("note-window", inner, extra_class)
 
 
 def debut_subs_replacer(text):
@@ -1117,6 +1122,120 @@ def debut_achieve_replacer(match):
     frame = '<div class="debut-window-frame" aria-hidden="true"><span class="debut-window-surface"></span></div>\n\n' if is_oct else ""
     return make_window(" ".join(classes), frame + debut_subs_replacer(title_html + body))
 
+
+# =========================================================
+# FOOTNOTES
+# =========================================================
+
+# The same custom-tag replacements the main pipeline applies to
+# chapter text, kept here so footnote content gets identical
+# formatting when it is rendered into the tooltip and the bottom card.
+FOOTNOTE_TAG_REPLACEMENTS = [
+    (re.compile(r"\$\$(.*?)\$\$", re.DOTALL), r'<span class="handwritten">\1</span>'),
+    (re.compile(r"\$s(.+?)s\$", re.DOTALL), lambda m: smoke_replacer(m)),
+    (re.compile(r"\$a(.+?)a\$", re.DOTALL), lambda m: aurora_replacer(m)),
+    (re.compile(r"\$g(.+?)g\$", re.DOTALL), r'<span class="gold-text">\1</span>'),
+    (re.compile(r"\$\*(.+?)\*\$", re.DOTALL), r'<span class="sparkle-text">\1</span>'),
+    (re.compile(r"\$\((.+?)\)\$", re.DOTALL), r'<span class="moon-text">\1</span>'),
+    (re.compile(r"\$ag(.+?)ag\$", re.DOTALL), lambda m: silver_replacer(m)),
+    (re.compile(r"\$wo(.+?)wo\$", re.DOTALL), r'<span class="outline-white">\1</span>'),
+    (re.compile(r"\$bo(.+?)bo\$", re.DOTALL), r'<span class="outline-black">\1</span>'),
+    (re.compile(r"\$lat(.+?)lat\$", re.DOTALL), r'<span class="lato">\1</span>'),
+    (re.compile(r"\$sst(.+?)sst\$", re.DOTALL), r'<span class="nanum-barun-gothic">\1</span>'),
+    (re.compile(r"\$ips(.+?)ips\$", re.DOTALL), r'<span class="ibm-plex-sans">\1</span>'),
+    (re.compile(r"\$lop(.*?)lop\$", re.DOTALL), r'<span class="lop">\1</span>'),
+    (re.compile(r"\$smm(.*?)smm\$", re.DOTALL), r'<span class="monastery">\1</span>'),
+    (re.compile(r"\$wnt(.*?)wnt\$", re.DOTALL), r'<span class="wash">\1</span>'),
+    (re.compile(r"\$tst(.*?)tst\$", re.DOTALL), r'<span class="train-station">\1</span>'),
+    (re.compile(r"\$100y(.*?)100y\$", re.DOTALL), r'<span class="joseon-100year">\1</span>'),
+    (re.compile(r"\$hsb(.*?)hsb\$", re.DOTALL), r'<span class="twinklecasino">\1</span>'),
+    (re.compile(r"\$hlr(.*?)hlr\$", re.DOTALL), r'<span class="hanbitlibrary">\1</span>'),
+    (re.compile(r"\$bgc(.*?)bgc\$", re.DOTALL), r'<span class="birthdaygift">\1</span>'),
+    (re.compile(r"#hx\(([^)]+)\)(.*?)hx#", re.DOTALL),
+     lambda m: f'<span style="color:{m.group(1)}">{m.group(2)}</span>'),
+    (re.compile(r"\$hxo\(([^)]+)\)(.*?)hxo#", re.DOTALL),
+     lambda m: f'<span class="hex-outline{" ch1-darkness-title" if " ".join(m.group(2).split()) == "[Prophecy of the Apocalypse: Darkness Exploration Records]" else ""}" style="--hxo-color:{m.group(1)}">{m.group(2)}</span>'),
+    (re.compile(r"\$hxa\(([^)]+)\)\(([^)]+)\)\(([^)]+)\)(.*?)hxa\$", re.DOTALL),
+     lambda m: hex_aurora_replacer(m)),
+    (re.compile(r"\$hxas\(([^)]+)\)\(([^)]+)\)\(([^)]+)\)(.*?)hxas\$", re.DOTALL),
+     lambda m: hex_aurora_static_replacer(m)),
+    (re.compile(r"\$hxau\(([^)]+)\)\(([^)]+)\)\(([^)]+)\)(.*?)hxau\$", re.DOTALL),
+     lambda m: hex_aurora_up_replacer(m)),
+    (re.compile(r"\$hxaus\(([^)]+)\)\(([^)]+)\)\(([^)]+)\)(.*?)hxaus\$", re.DOTALL),
+     lambda m: hex_aurora_up_static_replacer(m)),
+    (re.compile(r"\|<(.+?)<\|", re.DOTALL), lambda m: scroll_replacer(m, "left")),
+    (re.compile(r"\|>(.+?)>\|", re.DOTALL), lambda m: scroll_replacer(m, "right")),
+]
+
+
+def render_footnote_text(text):
+    """Render footnote content with the same formatting as chapter text."""
+    text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
+    text = re.sub(r"\*(.+?)\*", r"<em>\1</em>", text)
+
+    # Protect link URLs (which may contain _ [ ] ( ) etc.) from the tag
+    # replacements below, then restore the built <a> tags afterwards.
+    link_placeholders = {}
+
+    def save_markdown_link(m):
+        key = f"\x00FN-L{len(link_placeholders)}\x00"
+        link_placeholders[key] = f'<a href="{m.group(2).strip()}">{m.group(1).strip()}</a>'
+        return key
+
+    def save_bare_url(m):
+        key = f"\x00FN-L{len(link_placeholders)}\x00"
+        url = m.group(1)
+        link_placeholders[key] = f'<a href="{url}">{url}</a>'
+        return key
+
+    text = re.sub(r"(?<!!)\[([^\]]+)\]\(([^)]+)\)", save_markdown_link, text)
+    text = re.sub(r"(?<![\"'>])(https?://[^\s<>\"')]+)", save_bare_url, text)
+
+    for pattern, repl in SIMPLE_REPLACEMENTS:
+        text = pattern.sub(repl, text)
+    for pattern, repl in FOOTNOTE_TAG_REPLACEMENTS:
+        text = pattern.sub(repl, text)
+    text = fix_underline(text)
+    text = text.replace('\n\n', '<br><br>')
+    text = text.replace('\n', '<br>')
+
+    for key, val in link_placeholders.items():
+        text = text.replace(key, val)
+    return text
+
+
+def fix_underline(text):
+    """Convert [text]{.underline} to <span class="underline">text</span>.
+    Uses bracket-depth counting to correctly handle nested brackets."""
+    while True:
+        marker = "{.underline}"
+        idx = text.find(marker)
+        if idx == -1:
+            break
+        close_bracket = idx - 1
+        if close_bracket < 0 or text[close_bracket] != "]":
+            break
+        depth = 1
+        pos = close_bracket - 1
+        while pos >= 0 and depth > 0:
+            ch = text[pos]
+            if ch == "]":
+                depth += 1
+            elif ch == "[":
+                depth -= 1
+            pos -= 1
+        if depth != 0:
+            break
+        open_bracket = pos + 1
+        inner = text[open_bracket + 1 : close_bracket]
+        text = (
+            text[:open_bracket]
+            + '<span class="underline">'
+            + inner
+            + "</span>"
+            + text[idx + len(marker) :]
+        )
+    return text
 
 
 def sms_window_replacer(match):
@@ -1514,7 +1633,7 @@ def convert_chapter(content, *, chapter1_gsgw=False):
     )
 
     content = BARE_WINDOW_RE.sub(
-        lambda m: make_window("bare-window", m.group(1)),
+        lambda m: make_window("bare-window", m.group(2), m.group(1)),
         content
     )
 
@@ -1533,7 +1652,7 @@ def convert_chapter(content, *, chapter1_gsgw=False):
     content = NOTE_WINDOW_RE.sub(note_window_replacer, content)
 
     content = STICKY_WINDOW_RE.sub(
-        lambda m: make_window("sticky-window", m.group(1)),
+        lambda m: make_window("sticky-window", m.group(2), "align-left" if m.group(1) else None),
         content
     )
 
