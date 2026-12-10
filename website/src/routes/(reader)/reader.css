@@ -2363,3 +2363,28 @@ body .reader-container
   color: inherit !important;
 }
 
+/* Preserve the original upper clearance on both ends. */
+html:not([data-ws-debut-plaintext])
+body .reader-container .debut-window.debut-window {
+  padding-block: calc(2rem + 1.333333em);
+}
+
+@media (min-width: 768px) {
+  html:not([data-ws-debut-plaintext])
+  body .reader-container .debut-window.debut-window {
+    padding-block: calc(2rem + 1.2em);
+  }
+}
+
+/* Normalize outer content margins. */
+html:not([data-ws-debut-plaintext])
+body .reader-container .debut-window.debut-window
+> :nth-child(1 of :not(.debut-window-frame, .debut-window-title)) {
+  margin-block-start: 0 !important;
+}
+
+html:not([data-ws-debut-plaintext])
+body .reader-container .debut-window.debut-window
+> :nth-last-child(1 of :not(.debut-window-frame, .debut-window-title)) {
+  margin-block-end: 0 !important;
+}
