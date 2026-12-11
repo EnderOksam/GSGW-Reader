@@ -401,9 +401,10 @@
         text-shadow: none !important;
         -webkit-text-stroke: 0 !important;
         filter:
-          drop-shadow(0 0 1px #b58b00)
-          drop-shadow(0 0 1px #b58b00)
-          drop-shadow(0 0 1px #b58b00);
+          drop-shadow(0.06em 0 0 oklch(0.65 0.18 85 / .9))
+          drop-shadow(-0.06em 0 0 oklch(0.65 0.18 85 / .9))
+          drop-shadow(0 0.06em 0 oklch(0.65 0.18 85 / .9))
+          drop-shadow(0 -0.06em 0 oklch(0.65 0.18 85 / .9));
       }
       /* Gradient text — snippet compatibility */
       .snippet-preview :is(
