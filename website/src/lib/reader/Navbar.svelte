@@ -59,6 +59,7 @@
   let snippetOuterEl: HTMLElement | null = $state(null);
   let snippetImageUrl = $state("");
   let snippetBlob: Blob | null = null;
+  const snippetWarmedImages = new Set<string>();
   let snippetActionError = $state("");
   $effect(() => {
     const url = snippetImageUrl;
@@ -450,6 +451,21 @@
         color: var(--ha-c2, #8ccfc2) !important;
       }
 
+      /* Keep captures consistent with the reader's text color preference. */
+      [data-ws-no-text-color] .snippet-preview :is(
+        .smoke-text,
+        .moon-text,
+        .gold-text,
+        .silver-text,
+        .hex-aurora,
+        .hex-aurora-static,
+        .hex-aurora-up,
+        .hex-aurora-up-static
+      ) {
+        color: inherit !important;
+        filter: none !important;
+      }
+
       /* Preserve decorative moons and stars */
       .snippet-preview :is(
         .moon-text,
@@ -641,6 +657,16 @@
 
     try {
       await document.fonts.ready;
+      // Load off-screen illustrations before measuring and capturing the snippet.
+      const images = Array.from(snippetOuterEl.querySelectorAll<HTMLImageElement>("img"));
+      await Promise.all(images.map(async (img) => {
+        img.loading = "eager";
+        await img.decode();
+      }));
+      const imageSources = images.map((img) => img.currentSrc || img.src);
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const warmImageCapture = isIOS && imageSources.some((src) => !snippetWarmedImages.has(src));
       const readerBgEl = document.querySelector<HTMLElement>(".bg-base-100");
       const bg = readerBgEl ? getComputedStyle(readerBgEl).backgroundColor : "#0d0d0d";
       const options = {
@@ -650,11 +676,17 @@
       };
 
       let canvas = await toCanvas(snippetOuterEl, options);
-      if (canvasIsBlank(canvas)) {
-        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      if (warmImageCapture || canvasIsBlank(canvas)) {
+        // Safari can omit an illustration on its first SVG capture even after decode().
+        // Release the discarded raster before making the one permitted retry.
+        canvas.width = 0;
+        canvas.height = 0;
+        await new Promise<void>((resolve) => setTimeout(resolve, 150));
         canvas = await toCanvas(snippetOuterEl, options);
       }
       if (canvasIsBlank(canvas)) {
+        canvas.width = 0;
+        canvas.height = 0;
         snippetImageUrl = "";
         snippetError = "The capture came out empty. Please try again.";
         return;
@@ -666,6 +698,7 @@
       canvas.height = 0;
       snippetBlob = blob;
       snippetImageUrl = URL.createObjectURL(blob);
+      for (const src of imageSources) snippetWarmedImages.add(src);
     } catch (e) {
       console.error("Failed to render snippet:", e);
       snippetImageUrl = "";
@@ -1764,6 +1797,7 @@
       <div class="flex flex-wrap items-center gap-2">
         <button
           onclick={() => { snippetShowDomain = !snippetShowDomain; onSnippetToggle(); }}
+          disabled={snippetLoading}
           class="btn btn-xs rounded-full gap-1.5 {snippetShowDomain ? 'btn-primary' : 'btn-ghost bg-base-200/80 text-base-content/60'}"
         >
           <Icon icon="mdi:web" class="size-3.5" />
@@ -1771,6 +1805,7 @@
         </button>
         <button
           onclick={() => { snippetShowChapter = !snippetShowChapter; onSnippetToggle(); }}
+          disabled={snippetLoading}
           class="btn btn-xs rounded-full gap-1.5 {snippetShowChapter ? 'btn-primary' : 'btn-ghost bg-base-200/80 text-base-content/60'}"
         >
           <Icon icon="mdi:book-open-page-variant" class="size-3.5" />
@@ -1778,6 +1813,7 @@
         </button>
         <button
           onclick={() => { snippetShowShadow = !snippetShowShadow; onSnippetToggle(); }}
+          disabled={snippetLoading}
           class="btn btn-xs rounded-full gap-1.5 {snippetShowShadow ? 'btn-primary' : 'btn-ghost bg-base-200/80 text-base-content/60'}"
         >
           <Icon icon="material-symbols:shadow" class="size-3.5" />
