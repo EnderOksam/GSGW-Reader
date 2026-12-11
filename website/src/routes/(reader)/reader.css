@@ -2388,3 +2388,11 @@ body .reader-container .debut-window.debut-window
 > :nth-last-child(1 of :not(.debut-window-frame, .debut-window-title)) {
   margin-block-end: 0 !important;
 }
+
+@media (max-width: 767px) {
+  body .reader-container
+  .debut-window.debut-window.debut-window-oct
+  > .debut-window-title {
+    line-height: 1.5;
+  }
+}
