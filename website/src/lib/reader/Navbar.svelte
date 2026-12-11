@@ -58,6 +58,12 @@
   let snippetPreviewEl: HTMLElement | null = $state(null);
   let snippetOuterEl: HTMLElement | null = $state(null);
   let snippetImageUrl = $state("");
+  let snippetBlob: Blob | null = null;
+  let snippetActionError = $state("");
+  $effect(() => {
+    const url = snippetImageUrl;
+    return () => { if (url) URL.revokeObjectURL(url); };
+  });
   let snippetLoading = $state(false);
   let snippetError = $state("");
   function loadSnippetPref<T>(key: string, fallback: T): T {
@@ -374,11 +380,93 @@
     `;
     // Mobile rasterization drops shadows; replace them with effects that survive. Scoped to the preview only.
     const rasterSafeCss = `
-      /* smoke halo -> text-stroke */
+      /* Oct window — inner border rendering fix */
+      .snippet-preview .debut-window-oct
+      .debut-window-surface::after {
+        --oct-line: 1.5px !important;
+      }
+      /* System window — snippet rendering fix */
+      .snippet-preview .system-window.system-window {
+        box-shadow: none !important;
+        filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.6));
+      }
+      .snippet-preview .system-window.system-window::before {
+        box-shadow: none !important;
+        border: 5px solid oklch(0.55 0 0) !important;
+        box-sizing: border-box;
+      }
+      /* Smoke text — snippet rendering fix */
       .snippet-preview .smoke-text {
         text-shadow: none !important;
-        -webkit-text-stroke: 0.16em oklch(0.65 0.18 85 / .9);
-        paint-order: stroke fill;
+        -webkit-text-stroke: 0 !important;
+        filter:
+          drop-shadow(0 0 1px #b58b00)
+          drop-shadow(0 0 1px #b58b00)
+          drop-shadow(0 0 1px #b58b00);
+      }
+      /* Gradient text — snippet compatibility */
+      .snippet-preview :is(
+        .moon-text,
+        .gold-text,
+        .silver-text,
+        .hex-aurora,
+        .hex-aurora-static,
+        .hex-aurora-up,
+        .hex-aurora-up-static
+      ) {
+        background: none !important;
+        -webkit-background-clip: border-box !important;
+        background-clip: border-box !important;
+        -webkit-text-fill-color: currentColor !important;
+        -webkit-text-stroke: 0 !important;
+        text-stroke: 0 !important;
+        animation: none !important;
+      }
+
+      /* Moon */
+      .snippet-preview .moon-text {
+        color: #c5dfed !important;
+        filter:
+          drop-shadow(0 0 1px #527e99)
+          drop-shadow(0 0 3px #527e99);
+      }
+
+      /* Gold */
+      .snippet-preview .gold-text {
+        color: #d4af37 !important;
+      }
+
+      /* Silver */
+      .snippet-preview .silver-text {
+        color: #c0c0c0 !important;
+      }
+      /* Custom Hex Aurora */
+      .snippet-preview :is(
+        .hex-aurora,
+        .hex-aurora-static,
+        .hex-aurora-up,
+        .hex-aurora-up-static
+      ) {
+        color: var(--ha-c2, #8ccfc2) !important;
+      }
+
+      /* Preserve decorative moons and stars */
+      .snippet-preview :is(
+        .moon-text,
+        .gold-text,
+        .silver-text
+      )::before,
+      .snippet-preview :is(
+        .moon-text,
+        .gold-text,
+        .silver-text
+      )::after {
+        animation: none !important;
+        -webkit-text-fill-color: currentColor !important;
+      }
+      .snippet-preview .moon-text::before,
+      .snippet-preview .moon-text::after {
+        animation: none !important;
       }
       /* hex-outline keeps its text-stroke */
       .snippet-preview .hex-outline { text-shadow: none !important; }
@@ -545,6 +633,8 @@
 
   async function renderSnippet() {
     if (!snippetOuterEl) return;
+    snippetBlob = null;
+    snippetActionError = "";
     snippetLoading = true;
     snippetError = "";
     await tick();
@@ -569,7 +659,13 @@
         snippetError = "The capture came out empty. Please try again.";
         return;
       }
-      snippetImageUrl = canvas.toDataURL("image/png");
+      const blob = await new Promise<Blob>((resolve, reject) => {
+        canvas.toBlob((result) => result ? resolve(result) : reject(new Error("Couldn't prepare the snippet image.")), "image/png");
+      });
+      canvas.width = 0;
+      canvas.height = 0;
+      snippetBlob = blob;
+      snippetImageUrl = URL.createObjectURL(blob);
     } catch (e) {
       console.error("Failed to render snippet:", e);
       snippetImageUrl = "";
@@ -585,26 +681,37 @@
   }
 
   async function copySnippet() {
-    if (!snippetImageUrl) return;
+    if (!snippetImageUrl || !snippetBlob) return;
+    snippetCopied = false;
+    snippetActionError = "";
+    if (!navigator.clipboard?.write || typeof ClipboardItem === "undefined") {
+      snippetActionError = "Image copying isn't available here. Try Save, or press and hold the preview.";
+      return;
+    }
     try {
-      const res = await fetch(snippetImageUrl);
-      const blob = await res.blob();
+      // Keep the clipboard write inside the click gesture, including on Safari.
       await navigator.clipboard.write([
-        new ClipboardItem({ "image/png": blob }),
+        new ClipboardItem({ "image/png": snippetBlob }),
       ]);
       snippetCopied = true;
       setTimeout(() => { snippetCopied = false; }, 2000);
     } catch (e) {
       console.error("Failed to copy snippet:", e);
+      snippetActionError = "Couldn't copy the image. Try Save, or press and hold the preview.";
     }
   }
 
   function downloadSnippet() {
     if (!snippetImageUrl) return;
+    snippetActionError = "";
     const link = document.createElement("a");
     link.download = "snippet.png";
     link.href = snippetImageUrl;
+    link.hidden = true;
+    // Keep the download link inside the active modal instead of the inert page.
+    (modals.snippet ?? document.body).appendChild(link);
     link.click();
+    link.remove();
   }
 
   // --- Constants: Themes ---
@@ -1696,6 +1803,9 @@
           </button>
         </div>
       </div>
+      {#if snippetActionError}
+        <p class="mt-2 text-xs text-warning" role="status">{snippetActionError}</p>
+      {/if}
     </div>
   </div>
   <form method="dialog" class="modal-backdrop"><button>close</button></form>
