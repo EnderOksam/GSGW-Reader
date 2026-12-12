@@ -1,0 +1,289 @@
+/* Page-local copy of the production paper rules. Keep A–D identical except for
+   the explicitly named overrides below; never import this into the reader. */
+
+
+.paper-test .paper-chapter .paper-boat {
+  position: relative;
+  width: min(400px, 92%);
+  margin: 2.6rem auto;
+  padding: 2.5em 2.2em 2.2em;
+
+  background: #fff;
+
+  color: #000 !important;
+  text-align: left;
+
+  border: 1px solid #aaa;
+
+  /* Cut the single top-right corner */
+  clip-path: polygon(
+    0 0,
+    calc(100% - 36px) 0,
+    100% 36px,
+    100% 100%,
+    0 100%
+  );
+
+  filter: drop-shadow(0 7px 18px rgba(0, 0, 0, 0.10));
+}
+
+.paper-test .paper-chapter .paper-boat.paper-boat-nanum-barun-gothic {
+  font-family: 'Nanum Barun Gothic', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-weight: 200;
+}
+
+/* RIGHT DOG-EAR */
+
+.paper-test .paper-chapter .paper-boat::after {
+  content: "";
+  position: absolute;
+
+  top: 0;
+  right: 0;
+
+  width: 36px;
+  height: 36px;
+
+  background: #f1f1f1;
+
+  clip-path: polygon(
+    0 0,
+    0 36px,
+    36px 36px
+  );
+
+  /* Creates the fold lines */
+  border-left: 1px solid #aaa;
+  border-bottom: 1px solid #aaa;
+
+  z-index: 5;
+}
+
+/* --- PAPER WINDOW --- */
+
+.paper-test .paper-chapter .paper-boat p,
+.paper-test .paper-chapter .paper-boat a,
+.paper-test .paper-chapter .paper-boat strong,
+.paper-test .paper-chapter .paper-boat b,
+.paper-test .paper-chapter .paper-boat em,
+.paper-test .paper-chapter .paper-boat i {
+  color: #000 !important;
+}
+
+.paper-test .paper-chapter .paper-boat li::marker {
+  color: #000 !important;
+}
+
+.paper-test .paper-chapter .paper-boat p {
+  position: relative;
+  z-index: 10;
+
+  margin: 0.6em 0;
+
+  line-height: 1.7;
+  text-align: left;
+}
+
+/* Keep alignment markers inset only on the side opposite their alignment. */
+.paper-test .paper-chapter .paper-boat .align-left,
+.paper-test .paper-chapter .paper-boat .mono-left {
+  padding-right: 8%;
+}
+
+.paper-test .paper-chapter .paper-boat .align-right,
+.paper-test .paper-chapter .paper-boat .mono-right {
+  padding-left: 8%;
+}
+
+.paper-test .paper-chapter .paper-boat strong {
+  font-size: 1em;
+}
+
+.paper-test .paper-chapter .paper-boat p:first-child {
+  margin-top: 0;
+}
+
+.paper-test .paper-chapter .paper-boat p:last-of-type {
+  margin-bottom: 0;
+}
+
+.paper-test .paper-chapter .paper-boat p:empty {
+  display: none;
+}
+
+
+/* B changes only the filter. C changes only the two clips. */
+.paper-test[data-mode='B'] .paper-boat,
+.paper-test[data-mode='D'] .paper-boat,
+.paper-test[data-mode='E'] .paper-boat {
+  filter: none;
+}
+
+.paper-test[data-mode='C'] .paper-boat,
+.paper-test[data-mode='C'] .paper-boat::after,
+.paper-test[data-mode='D'] .paper-boat,
+.paper-test[data-mode='D'] .paper-boat::after,
+.paper-test[data-mode='E'] .paper-boat,
+.paper-test[data-mode='E'] .paper-boat::after {
+  clip-path: none;
+}
+
+/* E preserves the transparent cutout rather than covering it with a theme color.
+   Two opaque rectangular backgrounds paint the paper below/left of the fold.
+   Border widths stay at 1px to preserve A's content box and text wrapping. */
+.paper-test[data-mode='E'] .paper-boat {
+  z-index: 0;
+  border-color: transparent;
+  background: none;
+}
+
+/* Paint above the shadow's inner edge, below the existing fold and text.
+   This is an ordinary positioned span, without compositor promotion. */
+.paper-test[data-mode='E'] .paper-surface {
+  position: absolute;
+  inset: -1px;
+  z-index: 0;
+  border: 1px solid transparent;
+  border-left-color: #aaa;
+  border-bottom-color: #aaa;
+  background-color: transparent;
+  background-image:
+    linear-gradient(#aaa, #aaa),
+    linear-gradient(#aaa, #aaa),
+    linear-gradient(#fff, #fff),
+    linear-gradient(#fff, #fff);
+  background-repeat: no-repeat;
+  background-origin: border-box;
+  background-clip: border-box;
+  background-size:
+    calc(100% - 37px) 1px,
+    1px calc(100% - 37px),
+    calc(100% - 37px) 100%,
+    100% calc(100% - 37px);
+  background-position: left top, right bottom, left top, left bottom;
+  pointer-events: none;
+}
+
+.paper-test[data-mode='E'] .paper-surface + p { margin-top: 0; }
+
+/* One rectangular shadow surface below the corner. No alpha filter, masking,
+   clipping, transforms, or promoted layers. Its upper edge is behind the paper.
+   The shadow near the cut corner is an approximation of the original. */
+.paper-test[data-mode='E'] .paper-boat::before {
+  content: '';
+  position: absolute;
+  inset: 36px 0 0;
+  z-index: -1;
+  box-shadow: 0 7px 18px rgba(0, 0, 0, 0.10);
+  pointer-events: none;
+}
+
+/* A hard gradient paints just the lower-left triangle inside the same 36px
+   box. The existing left/bottom borders still draw the fold lines. */
+.paper-test[data-mode='E'] .paper-boat::after {
+  background: linear-gradient(45deg, #f1f1f1 50%, transparent 50%);
+}
+
+/* Reader geometry copied locally: default preferences and solid card background.
+   Avoid reader-container so previously loaded reader settings cannot disable or
+   restyle this workload during client navigation. */
+.paper-test {
+  min-height: 100vh;
+  padding: 1.5rem 0;
+  background: var(--color-base-100);
+  color: var(--color-base-content);
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+  color-scheme: dark;
+}
+
+.paper-test[data-theme='light'] { color-scheme: light; }
+
+.paper-test .test-panel {
+  max-width: 56rem;
+  margin: 0 auto 1.5rem;
+  padding: 1.25rem;
+}
+
+.paper-test h1 {
+  font-size: clamp(1.6rem, 6vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 0.5rem 0 1rem;
+}
+
+.paper-test h2 { font-size: 1.25rem; font-weight: 700; margin: 1.5rem 0 0.75rem; }
+.paper-test .test-panel p { margin: 0.75rem 0; }
+.paper-test .eyebrow { font-size: 0.8rem; letter-spacing: 0.08em; }
+.paper-test a { color: var(--color-base-content); text-decoration: underline; text-underline-offset: 0.2em; }
+.paper-test ol { list-style: decimal; padding-left: 1.5rem; }
+.paper-test li { margin: 0.6rem 0; }
+.paper-test strong { font-weight: 700; }
+.paper-test form { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; margin: 1.5rem 0; }
+.paper-test label { display: block; font-weight: 600; }
+.paper-test select,
+.paper-test button,
+.paper-test textarea {
+  background: var(--color-base-200);
+  color: var(--color-base-content);
+  border: 1px solid var(--color-base-content);
+  border-radius: 0.25rem;
+  font: inherit;
+  padding: 0.65rem;
+  min-height: 44px;
+}
+.paper-test select { display: block; width: 100%; margin-top: 0.25rem; }
+.paper-test button { cursor: pointer; }
+.paper-test :disabled { opacity: 0.6; cursor: default; }
+.paper-test :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+.paper-test textarea { width: 100%; margin: 0.5rem 0 1rem; font-family: ui-monospace, monospace; resize: vertical; }
+.paper-test .test-status { border-left: 3px solid var(--color-primary); padding-left: 1rem; }
+.paper-test nav { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1rem; }
+.paper-test .sample { max-width: 56rem; margin: 0 auto; }
+.paper-test .sample-heading,
+.paper-test .sample-end { padding: 1rem 1.25rem; font-size: 0.875rem; }
+.paper-test .reading-card { background: var(--color-base-300); border-radius: 1rem; }
+.paper-test .reading-padding { padding: 2rem 0.5rem; }
+.paper-test .paper-content {
+  font-family: 'Libron', 'Nanum Barun Gothic', serif;
+  font-size: 25px;
+  font-weight: 450;
+  line-height: 1.8;
+  font-size-adjust: 0.5315;
+  text-align: left;
+  hyphens: none;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+.paper-test .paper-chapter {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 1.25rem;
+  line-height: 1.8;
+  color: var(--color-base-content);
+  font-family: 'Libron', 'Nanum Barun Gothic', serif;
+  font-size-adjust: 0.5315;
+}
+.paper-test .paper-chapter p { text-indent: 0; text-wrap: wrap; }
+.paper-test .paper-chapter .paper-boat > p { overflow-wrap: anywhere; }
+.paper-test .paper-chapter strong { font-size: 1.15em; }
+.paper-test .paper-chapter .paper-boat strong { font-size: 1em; }
+.paper-test .paper-chapter em { font-style: italic; }
+.paper-test .paper-chapter .align-right { display: block; text-align: right; }
+.paper-test .paper-chapter .handwritten {
+  font-family: 'Caveat', 'Segoe Script', 'Bradley Hand', 'Snell Roundhand', 'Apple Chancery', cursive;
+  font-weight: 500;
+}
+.paper-test .paper-chapter .text-faded { opacity: 0.35; }
+
+@media (min-width: 640px) {
+  .paper-test .reading-padding { padding: 2.5rem 2rem; }
+  .paper-test .paper-chapter { padding: 2rem; }
+}
+@media (min-width: 768px) {
+  .paper-test .reading-padding { padding: 3rem; }
+}
+@media (max-width: 420px) {
+  .paper-test form label { width: 100%; }
+  .paper-test form button { width: 100%; }
+}
