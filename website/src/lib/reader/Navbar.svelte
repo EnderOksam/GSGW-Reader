@@ -55,6 +55,7 @@
   let snippetToast = $state(false);
   let snippetTimer: ReturnType<typeof setTimeout> | null = null;
   let capturedHtml = $state("");
+  let snippetCaptureId = $state(0);
   let snippetPreviewEl: HTMLElement | null = $state(null);
   let snippetOuterEl: HTMLElement | null = $state(null);
   let snippetImageUrl = $state("");
@@ -180,6 +181,15 @@
   let cachedSelectionHtml = $state("");
   let selectionCacheExpiry: ReturnType<typeof setTimeout> | null = null;
 
+  function clearSelectionCache() {
+    cachedSelectionHtml = "";
+
+    if (selectionCacheExpiry) {
+      clearTimeout(selectionCacheExpiry);
+      selectionCacheExpiry = null;
+    }
+  }
+
   function topLevelBlock(node: Node, root: HTMLElement): HTMLElement | null {
     if (node === root) return null;
     let el: HTMLElement | null =
@@ -210,8 +220,7 @@
       const article = el?.closest("article");
       if (!article) return;
 
-      const expanded = expandRangeToParagraphs(range.cloneRange(), article);
-      const cloned = expanded.cloneContents();
+      const cloned = range.cloneContents();
       const wrapper = document.createElement("div");
       wrapper.appendChild(cloned);
       cachedSelectionHtml = wrapper.innerHTML;
@@ -240,39 +249,65 @@
   });
 
   async function handleCapture() {
+    if (snippetLoading || modals.snippet?.open) return;
+
     const selection = window.getSelection();
+
     if (selection && !selection.isCollapsed && selection.rangeCount) {
       const range = selection.getRangeAt(0);
       const container = range.commonAncestorContainer;
-      const el = container.nodeType === 1 ? container as HTMLElement : container.parentElement;
+      const el = container.nodeType === 1
+        ? container as HTMLElement
+        : container.parentElement;
+
       const article = el?.closest("article");
       if (!article) return;
 
       const cloned = range.cloneContents();
       const wrapper = document.createElement("div");
       wrapper.appendChild(cloned);
+
       capturedHtml = wrapper.innerHTML;
+
+      clearSelectionCache();
       selection.removeAllRanges();
     } else if (cachedSelectionHtml) {
       capturedHtml = cachedSelectionHtml;
-      cachedSelectionHtml = "";
-      if (selectionCacheExpiry) { clearTimeout(selectionCacheExpiry); selectionCacheExpiry = null; }
+      clearSelectionCache();
     } else {
       snippetToast = true;
       if (snippetTimer) clearTimeout(snippetTimer);
-      snippetTimer = setTimeout(() => { snippetToast = false; }, 2000);
+      snippetTimer = setTimeout(() => {
+        snippetToast = false;
+      }, 2000);
       return;
     }
 
     snippetLoading = true;
     snippetImageUrl = "";
+    snippetBlob = null;
     snippetError = "";
+    snippetActionError = "";
     snippetCopied = false;
-    modals.snippet?.showModal();
 
-    await tick();
-    await applyReaderStyles();
-    await renderSnippet();
+    try {
+      snippetCaptureId += 1;
+      modals.snippet?.showModal();
+
+      await tick();
+      await applyReaderStyles();
+
+      if (modals.snippet?.open) {
+        await renderSnippet();
+      }
+    } catch (e) {
+      console.error("Failed to capture snippet:", e);
+      snippetError = e instanceof Error
+        ? e.message
+        : "Failed to capture snippet.";
+    } finally {
+      snippetLoading = false;
+    }
   }
 
   async function applyReaderStyles() {
@@ -602,10 +637,8 @@
         if (value) el.style.setProperty(prop, value);
       }
     }
-    // Refresh computed layout after copying corner variables for a new capture.
-    for (const el of snippetPreviewEl.querySelectorAll<HTMLElement>(".debut-window-oct")) {
-      el.replaceWith(el.cloneNode(true));
-    }
+    // Refresh computed layout without replacing Svelte-managed nodes.
+    void snippetPreviewEl.offsetHeight;
     // Belt and braces: these three windows get all of their spacing from padding, and
     // they're the only windows with no other visual treatment.
     for (const el of snippetPreviewEl.querySelectorAll<HTMLElement>(".padding-window, .braun-tv-text, .braun-doll-text")) {
@@ -648,8 +681,14 @@
     }
   }
 
+  let snippetRendering = false;
+
   async function renderSnippet() {
-    if (!snippetOuterEl) return;
+    if (!snippetOuterEl || snippetRendering ||
+        !modals.snippet?.open) return;
+
+    snippetRendering = true;
+    snippetImageUrl = "";
     snippetBlob = null;
     snippetActionError = "";
     snippetLoading = true;
@@ -697,6 +736,8 @@
       });
       canvas.width = 0;
       canvas.height = 0;
+      if (!modals.snippet?.open) return;
+
       snippetBlob = blob;
       snippetImageUrl = URL.createObjectURL(blob);
       for (const src of imageSources) snippetWarmedImages.add(src);
@@ -705,6 +746,7 @@
       snippetImageUrl = "";
       snippetError = e instanceof Error ? e.message : "Failed to render snippet.";
     } finally {
+      snippetRendering = false;
       snippetLoading = false;
     }
   }
@@ -735,14 +777,42 @@
     }
   }
 
-  function downloadSnippet() {
-    if (!snippetImageUrl) return;
+  async function downloadSnippet() {
+    if (!snippetImageUrl || !snippetBlob) return;
+
     snippetActionError = "";
+
+    const isIOS =
+      /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" &&
+        navigator.maxTouchPoints > 1);
+
+    if (isIOS && navigator.share && navigator.canShare) {
+      const file = new File(
+        [snippetBlob],
+        "snippet.png",
+        { type: "image/png" }
+      );
+
+      if (navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file] });
+          return;
+        } catch (e) {
+          if (e instanceof Error &&
+              e.name === "AbortError") return;
+
+          console.warn("Image sharing failed:", e);
+        }
+      }
+    }
+
+    // Standard download fallback
     const link = document.createElement("a");
     link.download = "snippet.png";
     link.href = snippetImageUrl;
     link.hidden = true;
-    // Keep the download link inside the active modal instead of the inert page.
+
     (modals.snippet ?? document.body).appendChild(link);
     link.click();
     link.remove();
@@ -1696,6 +1766,7 @@
 </dialog>
 
 <!-- Hidden renderer (off-screen, used by html-to-image). Kept OUTSIDE the <dialog> so the modal-box scale/transform and 512px max-width don't shrink the card. -->
+{#key snippetCaptureId}
 <div class="fixed left-[-9999px] top-0 pointer-events-none">
   <!-- Outer wrapper: controls padding + rounding of the final image -->
   <div
@@ -1739,6 +1810,7 @@
     </div>
   </div>
 </div>
+{/key}
 
 <!-- --- Modal: Captured Snippet --- -->
 <dialog bind:this={modals.snippet} class="modal modal-bottom sm:modal-middle">
