@@ -587,7 +587,9 @@ export function preprocessMarkdown(text: string, book: string = "gsgw"): string 
   s = s.replace(/@_@(.+?)@_@/gs, (_: string, inner: string) =>
     `<span class="glitch-subtle">${glitchSubtleTokens(inner).join("")}</span>`);
 
-  s = s.replace(/#\^#w\s*(.*?)\s*w#\^#/gs, (_: string, inner: string) => {
+  // These are inline effects. While typing, a missing closing marker must not
+  // pair with a later paragraph and turn the intervening chapter into spans.
+  s = s.replace(/#\^#w[ \t]*(.*?)[ \t]*w#\^#/g, (_: string, inner: string) => {
     const len = inner.length;
     const tokens = [...inner].map((c: string, i: number) => {
       if (c === " ") return " ";
@@ -597,7 +599,7 @@ export function preprocessMarkdown(text: string, book: string = "gsgw"): string 
     return `<span class="text-grow">${wrapWords(tokens)}</span>`;
   });
 
-  s = s.replace(/#\^#(.+?)#\^#/gs, (_: string, inner: string) => {
+  s = s.replace(/#\^#([^\n]+?)#\^#/g, (_: string, inner: string) => {
     const len = inner.length;
     const chars = [...inner].map((c: string, i: number) => {
       if (c === " ") return " ";
@@ -607,7 +609,7 @@ export function preprocessMarkdown(text: string, book: string = "gsgw"): string 
     return `<span class="text-grow">${chars.join("")}</span>`;
   });
 
-  s = s.replace(/#v#w\s*(.*?)\s*w#v#/gs, (_: string, inner: string) => {
+  s = s.replace(/#v#w[ \t]*(.*?)[ \t]*w#v#/g, (_: string, inner: string) => {
     const len = inner.length;
     const tokens = [...inner].map((c: string, i: number) => {
       if (c === " ") return " ";
@@ -617,7 +619,7 @@ export function preprocessMarkdown(text: string, book: string = "gsgw"): string 
     return `<span class="text-grow">${wrapWords(tokens)}</span>`;
   });
 
-  s = s.replace(/#v#(.+?)#v#/gs, (_: string, inner: string) => {
+  s = s.replace(/#v#([^\n]+?)#v#/g, (_: string, inner: string) => {
     const len = inner.length;
     const chars = [...inner].map((c: string, i: number) => {
       if (c === " ") return " ";
