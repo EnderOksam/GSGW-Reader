@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Any
 
 import epub_legacy
+import build_library
 
 try:
     from PIL import Image
@@ -575,7 +576,7 @@ BRAUN_DOLL_TEXT_RE = re.compile(r"\$[Bb][Rr][Dd]\n(.*?)\n[Bb][Rr][Dd]\$", re.DOT
 PADDING_WINDOW_RE = re.compile(r"\$p(?:[ \t]+class=\"([\w-]+)\")?\n(.*?)\np\$", re.DOTALL)
 
 DEBUT_WINDOW_RE = re.compile(r"★-(/?)([^\n]*)\n(.*?)\n(/?)-★", re.DOTALL)
-DEBUT_ALERT_RE = re.compile(r"★!(/?)[ \t]*\n(.*?)\n(/?)!★", re.DOTALL)
+DEBUT_ALERT_RE = re.compile(r"★!(/?)([^\n]*)\n(.*?)\n(/?)!★", re.DOTALL)
 DEBUT_ACHIEVE_RE = re.compile(r"★=(/?)[ \t]*\n(.*?)\n(/?)=★", re.DOTALL)
 SMS_WINDOW_RE = re.compile(r"★:\n([\s\S]*?)\n:★", re.DOTALL)
 COMMENT_WINDOW_RE = re.compile(r"★\$[ \t]*\n([\s\S]*?)\n\$★", re.DOTALL)
@@ -1323,7 +1324,7 @@ def fix_underline(text):
 
 
 # WINDOW REPLACERS
-def make_window(class_name, inner, extra_class=None):
+def make_window(class_name, inner, extra_class=None, *, style=None):
 
     inner = fix_underline(inner)
     inner = escape_markdown_except_bold(inner)
@@ -1342,6 +1343,8 @@ def make_window(class_name, inner, extra_class=None):
 
     dotted = " ".join(f".{c.lstrip('.')}" for c in cls.split())
     dotted += " .ibooks-dark-theme-use-custom-text-color"
+    if style:
+        dotted += f' style="{html.escape(style, quote=True)}"'
 
     return f'\n::: {{{dotted}}}\n{inner}\n:::\n'
 
@@ -1465,8 +1468,9 @@ def debut_window_replacer(match):
 
 def debut_alert_replacer(match):
     open_slash = (match.group(1) or "").strip()
-    inner = match.group(2).strip()
-    close_slash = (match.group(3) or "").strip()
+    mods = match.group(2) or ""
+    inner = match.group(3).strip()
+    close_slash = (match.group(4) or "").strip()
     inner = debut_subs_replacer(inner)
     is_oct = bool(open_slash or close_slash)
     classes = ["debut-alert"]
@@ -1477,7 +1481,8 @@ def debut_alert_replacer(match):
     if is_oct:
         classes.append("debut-window-oct")
     frame = '<div class="debut-window-frame" aria-hidden="true"><span class="debut-window-surface"></span></div>\n\n' if is_oct else ""
-    return make_window(" ".join(classes), frame + debut_subs_replacer(inner))
+    style = build_library.debut_alert_color_style(mods) if not is_oct else None
+    return make_window(" ".join(classes), frame + debut_subs_replacer(inner), style=style)
 
 
 

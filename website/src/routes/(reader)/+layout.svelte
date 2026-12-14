@@ -366,6 +366,7 @@
 
 <div
   bind:this={mainContainer}
+  data-book={bookSlug}
   data-illustration-style={prefs.config.illustrationStyle}
   class="min-h-screen w-full text-base-content relative transition-colors duration-200"
   style="

@@ -1,9 +1,22 @@
 import { replaceTwitterUrls } from "$lib/reader/twitter-embeds";
 import { REPO, BRANCH } from "./github-api";
 
-function makeWindow(cls: string, inner: string, extra?: string): string {
+function makeWindow(cls: string, inner: string, extra?: string, style?: string): string {
   const cl = extra ? `${cls} ${extra}` : cls;
-  return `\n<div class="${cl}">\n\n${inner}\n\n</div>\n`;
+  return `\n<div class="${cl}"${style ? ` style="${style}"` : ""}>\n\n${inner}\n\n</div>\n`;
+}
+
+function debutAlertColor(mods: string): string | undefined {
+  const color = mods.match(/(?:^|\s)color=(#[0-9a-fA-F]{8}|#[0-9a-fA-F]{6}|#[0-9a-fA-F]{4}|#[0-9a-fA-F]{3})(?=\s|$)/)?.[1];
+  if (!color) return;
+  const digits = color.length <= 5 ? [...color.slice(1, 4)].map(c => c + c).join("") : color.slice(1, 7);
+  const linear = [0, 2, 4].map(i => {
+    const value = parseInt(digits.slice(i, i + 2), 16) / 255;
+    return value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4;
+  });
+  const luminance = linear[0] * .2126 + linear[1] * .7152 + linear[2] * .0722;
+  const ink = (luminance + .05) / .05 >= 1.05 / (luminance + .05) ? "#000000" : "#ffffff";
+  return `--debut-color:${color};--debut-solid-color:#${digits.toLowerCase()};--debut-solid-ink:${ink}`;
 }
 
 // Comment windows (★$ … $★) can nest: depth counting pairs each open marker
@@ -794,12 +807,17 @@ export function preprocessMarkdown(text: string, book: string = "gsgw"): string 
     return "\n" + makeWindow("padding-window", toParagraphs(fmtInline(inner)), cls) + "\n";
   });
 
-  s = s.replace(/★!(\/?)[ \t]*\n(.*?)\n(\/?)!★/gs, (_: string, openSlash: string, inner: string, closeSlash: string) => {
+  s = s.replace(/★!(\/?)([^\n]*)\n(.*?)\n(\/?)!★/gs, (_: string, openSlash: string, mods: string, inner: string, closeSlash: string) => {
     const isOct = !!(openSlash || closeSlash);
     const classes = ["debut-alert"];
+    inner = inner.trim();
+    if (inner.startsWith("::c::")) {
+      inner = inner.slice(5).trim();
+      classes.push("debut-alert-center");
+    }
     if (isOct) classes.push("debut-window-oct");
     const frame = isOct ? '<div class="debut-window-frame" aria-hidden="true"><span class="debut-window-surface"></span></div>\n\n' : "";
-    return makeWindow(classes.join(" "), frame + inner);
+    return makeWindow(classes.join(" "), frame + inner, undefined, isOct ? undefined : debutAlertColor(mods));
   });
 
   s = s.replace(/★:\n([\s\S]*?)\n:★/gs, (_: string, inner: string) => {

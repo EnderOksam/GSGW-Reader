@@ -25,6 +25,42 @@ UNKNOWN = "\u25a0\u25a0"
 
 
 # =========================================================
+# SHARED DEBUT ALERT COLORS
+# =========================================================
+
+DEBUT_ALERT_HEX = r"(?:#[0-9a-fA-F]{8}|#[0-9a-fA-F]{6}|#[0-9a-fA-F]{4}|#[0-9a-fA-F]{3})"
+DEBUT_ALERT_DEFAULT_COLOR = "#ff3250"
+
+
+def debut_alert_solid_colors(color=None):
+    color = color if color and re.fullmatch(DEBUT_ALERT_HEX, color) else DEBUT_ALERT_DEFAULT_COLOR
+    digits = color[1:]
+    if len(digits) in (3, 4):
+        digits = "".join(char * 2 for char in digits[:3])
+    # Plaintext boxes are opaque even when the authored accent includes alpha.
+    background = "#" + digits[:6].lower()
+    channels = [int(digits[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    linear = [value / 12.92 if value <= .04045 else ((value + .055) / 1.055) ** 2.4 for value in channels]
+    luminance = sum(value * weight for value, weight in zip(linear, (.2126, .7152, .0722)))
+    ink = "#000000" if (luminance + .05) / .05 >= 1.05 / (luminance + .05) else "#ffffff"
+    return background, ink
+
+
+def debut_alert_color_style(mods):
+    match = re.search(r"(?:^|\s)color=(" + DEBUT_ALERT_HEX + r")(?=\s|$)", mods)
+    if not match:
+        return None
+    color = match[1]
+    background, ink = debut_alert_solid_colors(color)
+    return f"--debut-color:{color};--debut-solid-color:{background};--debut-solid-ink:{ink}"
+
+
+def debut_alert_color_from_style(style):
+    match = re.search(r"(?:^|;)\s*--debut-color\s*:\s*(" + DEBUT_ALERT_HEX + r")\s*(?:;|$)", style)
+    return match[1] if match else None
+
+
+# =========================================================
 # ALT TEXT
 # =========================================================
 

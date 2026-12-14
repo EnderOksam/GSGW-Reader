@@ -12,7 +12,7 @@ from pathlib import Path
 
 from fontTools.ttLib import TTFont
 
-from epub_legacy import BOX_WINDOWS, box_windows, classes, css_rules, declarations, set_style
+from epub_legacy import box_properties, box_windows, classes, css_rules, declarations, set_style
 
 
 def ink_color(value, background):
@@ -410,7 +410,7 @@ class FontCatalog:
             family, weight, italic, own_props = font_style(node, family, weight, italic, ancestors)
             face = self.choose(family, weight, italic)
             for name in box_windows(node, self.book_id):
-                box_props = BOX_WINDOWS[name]
+                box_props = box_properties(node, name)
                 background = ink_color(box_props["background-color"], background)
                 force_white = name in {"black-window", "braun-screen"}
             # Resolve the actual cascade instead of forcing every run black.

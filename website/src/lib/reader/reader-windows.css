@@ -1280,6 +1280,26 @@
   text-align: inherit;
 }
 
+/* GSGW plaintext alerts retain a simple, opaque box in the author's main color. */
+[data-ws-debut-plaintext] [data-book="gsgw"] .reader-container .debut-alert.debut-alert:not(.debut-window-oct),
+[data-ws-debut-plaintext] .reader-container[data-book="gsgw"] .debut-alert.debut-alert:not(.debut-window-oct) {
+  box-sizing: border-box;
+  padding: 1.5em 1em;
+  background: var(--debut-solid-color, var(--debut-color, #ff3250));
+  text-align: center;
+  text-indent: 0;
+  color: var(--debut-solid-ink, #000000) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+[data-ws-debut-plaintext] [data-book="gsgw"] .reader-container .debut-alert.debut-alert:not(.debut-window-oct) *,
+[data-ws-debut-plaintext] .reader-container[data-book="gsgw"] .debut-alert.debut-alert:not(.debut-window-oct) * {
+  text-align: center !important;
+  text-indent: 0 !important;
+  color: inherit !important;
+  -webkit-text-fill-color: inherit !important;
+}
+
 /* Reader preference: retain the window palette with original square corners. */
 [data-ws-debut-original] .reader-container .debut-window-oct {
   --debut-oct-corner: 0px;

@@ -70,6 +70,18 @@ This project uses **custom formatting tags** for text effects, colored text, sty
 
 To add a titlebar, put text on the first line inside the window. Put `\` before bold/italic text on the first line to cancel the titlebar.
 
+For a standard debut alert, add one main hex color to the opening marker. The background, border, and glow follow that color while the text stays light:
+
+```text
+★! color=#8b5cf6
+Your debut begins here.
+!★
+```
+
+Use `color=#...` with 3, 4, 6, or 8 hex digits. Omit it for the original red palette. This option applies to the standard `★!` alert; octagonal alerts keep their existing palette. The chapter editor's **Windows → debut alert (custom color)** entry inserts an example.
+
+In GSGW chapters, **Window settings → Debut windows → Plaintext** keeps standard alerts as simple solid boxes in that main color, with centered, contrasting text and no glow or decorative frame. This is also the default in the GSGW Legacy EPUB. Without `color=`, the solid box is red. Alpha values are ignored for the solid fill. Other books keep their existing plaintext presentation.
+
 Add `true` to a bare window's opening marker to keep its box styling when **Window settings → Misc windows → Plaintext** is selected, or in the GSGW Legacy EPUB. Unmarked bare windows keep their text but lose their box styling in those modes. Debut Legacy EPUBs retain box styling for all bare windows, with or without `true`:
 
 ```text

@@ -59,7 +59,7 @@ def copy_illustrations():
 # =========================================================
 
 DEBUT_WINDOW_RE = re.compile(r"★-(/?)([^\n]*)\n(.*?)\n(/?)-★", re.DOTALL)
-DEBUT_ALERT_RE = re.compile(r"★!(/?)[ \t]*\n(.*?)\n(/?)!★", re.DOTALL)
+DEBUT_ALERT_RE = re.compile(r"★!(/?)([^\n]*)\n(.*?)\n(/?)!★", re.DOTALL)
 DEBUT_ACHIEVE_RE = re.compile(r"★=(/?)[ \t]*\n(.*?)\n(/?)=★", re.DOTALL)
 
 SMS_WINDOW_RE = re.compile(r"★:\n([\s\S]*?)\n:★", re.DOTALL)
@@ -107,20 +107,7 @@ def debut_window_replacer(match):
 
 
 def debut_alert_replacer(match):
-    open_slash = (match.group(1) or "").strip()
-    inner = match.group(2).strip()
-    close_slash = (match.group(3) or "").strip()
-    inner = debut_subs_replacer(inner)
-    is_oct = bool(open_slash or close_slash)
-    classes = ["debut-alert"]
-    # Check for centering marker
-    if inner.startswith("::c::"):
-        inner = inner[5:].strip()
-        classes.append("debut-alert-center")
-    if is_oct:
-        classes.append("debut-window-oct")
-    frame = '<div class="debut-window-frame" aria-hidden="true"><span class="debut-window-surface"></span></div>\n\n' if is_oct else ""
-    return make_window(" ".join(classes), frame + debut_subs_replacer(inner))
+    return bw.debut_alert_replacer(match)
 
 
 

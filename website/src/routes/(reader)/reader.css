@@ -1742,6 +1742,16 @@ body .reader-container .debut-achievement.debut-achievement .debut-window-title 
     overflow-wrap: anywhere;
   }
 }
+/* A standard alert's optional author accent supplies its whole palette. */
+.reader-container .debut-alert:not(.debut-window-oct)[style*="--debut-color:"] {
+  --debut-alert-background: color-mix(in srgb, var(--debut-color) 55%, #101018);
+  --debut-alert-border: color-mix(in srgb, var(--debut-color) 75%, white);
+  --debut-alert-inner-border: color-mix(in srgb, var(--debut-color) 55%, transparent);
+  --debut-alert-glow-near: color-mix(in srgb, var(--debut-color) 60%, transparent);
+  --debut-alert-glow-far: color-mix(in srgb, var(--debut-color) 30%, transparent);
+  --debut-alert-glow-inset: color-mix(in srgb, var(--debut-color) 12%, transparent);
+}
+
 body .reader-container .debut-alert.debut-alert {
   position: relative;
   width: min(430px, 95%);
@@ -1749,18 +1759,18 @@ body .reader-container .debut-alert.debut-alert {
   padding: 2rem 2.5rem;
   color: oklch(0.95 0 0) !important;
   text-align: left;
-  background: oklch(0.4 0.2 20);
-  border: 2px solid rgba(255,120,140,.9);
+  background: var(--debut-alert-background, oklch(0.4 0.2 20));
+  border: 2px solid var(--debut-alert-border, rgba(255,120,140,.9));
   box-shadow:
-    0 0 10px rgba(255,50,80,.6),
-    0 0 25px rgba(255,50,80,.3),
-    inset 0 0 25px rgba(255,50,80,.12);
+    0 0 10px var(--debut-alert-glow-near, rgba(255,50,80,.6)),
+    0 0 25px var(--debut-alert-glow-far, rgba(255,50,80,.3)),
+    inset 0 0 25px var(--debut-alert-glow-inset, rgba(255,50,80,.12));
 }
 body .reader-container .debut-alert.debut-alert::before {
   content: "";
   position: absolute;
   inset: 8px;
-  border: 1px solid rgba(255,120,140,.55);
+  border: 1px solid var(--debut-alert-inner-border, rgba(255,120,140,.55));
   pointer-events: none;
 }
 body .reader-container .debut-alert.debut-alert p {

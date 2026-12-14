@@ -22,6 +22,7 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
+import build_library
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, TYPE_CHECKING
@@ -177,6 +178,7 @@ BOX_WINDOWS = {
     "bare-window": {"border": "1px solid #000", "padding": "1.5em 1em", "background-color": "#fff", "color": "#000", "text-align": "center"},
     "black-window": {"border": "1px solid #555", "padding": "1.5em 1em", "background-color": "#000", "color": "#fff", "text-align": "center"},
     "braun-screen": {"border": "6px solid #555", "padding": "3em 1em", "background-color": "#000", "color": "#fff", "text-align": "center"},
+    "debut-alert": {"border": "0px solid transparent", "padding": "1.5em 1em", "background-color": build_library.DEBUT_ALERT_DEFAULT_COLOR, "color": "#000000", "text-align": "center"},
 }
 
 BLOCKS = {"div", "p", "blockquote", "li", "h1", "h2", "h3", "h4", "h5", "h6"}
@@ -405,7 +407,12 @@ strong, b {{ font-size: 1em; }}
     if layout.book_id == "gsgw":
         out.append('.bare-window, .bare-window p { text-align: inherit; }')
     for name, properties in BOX_WINDOWS.items():
-        selector = ".bare-window.true" if name == "bare-window" and layout.book_id == "gsgw" else f".{name}"
+        if name == "debut-alert":
+            if layout.book_id != "gsgw":
+                continue
+            selector = ".debut-alert.legacy-solid-alert"
+        else:
+            selector = ".bare-window.true" if name == "bare-window" and layout.book_id == "gsgw" else f".{name}"
         out.append(f'{selector} {{ display: block; ' + "; ".join(f"{key}: {value}" for key, value in properties.items()) + "; }")
 
     return "\n".join(out)
@@ -555,18 +562,22 @@ def center_images(body: str, image_paths: dict[str, Path], cache: Path,
         while ancestor is not None:
             own = box_windows(ancestor, layout.book_id)
             if own:
-                background = int(BOX_WINDOWS[next(iter(own))]["background-color"][1] * 2, 16)
+                name = next(iter(own))
+                color = box_properties(ancestor, name)["background-color"]
+                # The centered image column must match solid author-colored alerts.
+                from PIL import ImageColor
+                background = ImageColor.getrgb(color) if name == "debut-alert" else int(color[1] * 2, 16)
                 break
             ancestor = parents.get(ancestor)
         with Image.open(source) as opened:
-            image = opened.convert("L")
+            image = opened.convert("RGB" if isinstance(background, tuple) else "L")
             image.thumbnail((width, layout.height), Image.Resampling.LANCZOS)
             if image.width == width:
                 continue
             digest = hashlib.sha256(source.read_bytes() + f"horizontal-v1:{width}:{background}".encode()).hexdigest()[:20]
             target = cache / f"{source.stem}-center-{digest}.png"
             if not target.exists():
-                canvas = Image.new("L", (width, image.height), background)
+                canvas = Image.new(image.mode, (width, image.height), background)
                 canvas.paste(image, ((width - image.width) // 2, 0))
                 cache.mkdir(parents=True, exist_ok=True)
                 canvas.save(target, "PNG", optimize=True)
@@ -782,12 +793,25 @@ def classes(element: ET.Element) -> set[str]:
 
 
 def box_windows(element: ET.Element, book_id: str = "gsgw") -> set[str]:
-    """GSGW bare boxes opt in; other books retain their normal box styling."""
+    """GSGW bare boxes opt in, and standard alerts always retain a solid box."""
     cls = classes(element)
     boxes = cls & BOX_WINDOWS.keys()
     if book_id == "gsgw" and "true" not in cls:
         boxes.discard("bare-window")
+    if book_id != "gsgw" or "debut-window-oct" in cls:
+        boxes.discard("debut-alert")
     return boxes
+
+
+def box_properties(element: ET.Element, name: str) -> dict[str, str]:
+    props = BOX_WINDOWS[name]
+    if name != "debut-alert":
+        return props
+    style = element.get("style", "")
+    # Before transformation the accent is a variable; afterward it is CSS 2 ink.
+    color = build_library.debut_alert_color_from_style(style) or declarations(style, {"background-color"}).get("background-color")
+    background, ink = build_library.debut_alert_solid_colors(color)
+    return {**props, "background-color": background, "color": ink}
 
 
 def set_style(element: ET.Element, **props: str) -> None:
@@ -804,10 +828,14 @@ def plaintext_debut_windows(root: ET.Element) -> None:
     """
     regular_tags = {"p", "a", "strong", "b", "em", "i", "li", "h1", "h2", "h3", "h4", "h5", "h6", "code", "blockquote"}
 
-    def visit(node: ET.Element, active: bool = False) -> None:
+    def visit(node: ET.Element, active: bool = False, solid: bool = False) -> None:
         cls = classes(node)
         active = active or bool(cls & DEBUT_WINDOWS)
+        if cls & DEBUT_WINDOWS:
+            solid = "legacy-solid-alert" in cls
         if active:
+            if solid and "legacy-solid-alert" not in cls:
+                set_style(node, color="inherit !important", background_color="transparent")
             if cls & {"text-large-centered", "align-center"}:
                 set_style(node, text_align="inherit !important")
             if cls & DEBUT_WINDOWS or node.tag in regular_tags or cls & (DEBUT_LABELS | DEBUT_CHIPS | {"debut-achievement-list"}):
@@ -833,7 +861,7 @@ def plaintext_debut_windows(root: ET.Element) -> None:
                     node.text = (node.text or "") + (child.tail or "")
                 node.remove(child)
             else:
-                visit(child, active)
+                visit(child, active, solid)
 
     visit(root)
 
@@ -936,6 +964,8 @@ def transform_body(body: str, layout: LegacyLayout, image_sizes: dict[str, tuple
             if key.startswith(("{", "aria-", "data-")) or key in {"role", "hidden"}:
                 del node.attrib[key]
         original_style = node.get("style", "")
+        boxes = box_windows(node, layout.book_id)
+        box_props = {name: box_properties(node, name) for name in boxes}
         props = declarations(original_style, TYPOGRAPHY | {"display", "text-indent", "line-height", "page-break-before", "page-break-inside"})
         node.attrib.pop("style", None)
         if props:
@@ -974,8 +1004,10 @@ def transform_body(body: str, layout: LegacyLayout, image_sizes: dict[str, tuple
                 if (child.tail or "").strip():
                     break
                 child.tail = "\u00a0"
-        for name in box_windows(node, layout.book_id):
-            set_style(node, **{key: value for key, value in BOX_WINDOWS[name].items() if key != "text-align"})
+        for name, properties in box_props.items():
+            set_style(node, **{key: value for key, value in properties.items() if key != "text-align"})
+            if name == "debut-alert":
+                node.set("class", node.get("class", "") + " legacy-solid-alert")
         if "braun-screen" in cls:
             set_style(node, font_size="2em", white_space="normal", page_break_inside="avoid")
         if cls & {"wiki-window", "record-window"}:
@@ -1115,9 +1147,11 @@ def transform_body(body: str, layout: LegacyLayout, image_sizes: dict[str, tuple
 
     plaintext_debut_windows(root)
 
-    def align(node: ET.Element, inherited: str | None = None, in_debut: bool = False) -> None:
+    def align(node: ET.Element, inherited: str | None = None, in_debut: bool = False, solid: bool = False) -> None:
         cls = classes(node)
         in_debut = in_debut or bool(cls & DEBUT_WINDOWS)
+        if cls & DEBUT_WINDOWS:
+            solid = "legacy-solid-alert" in cls
         for name in box_windows(node, layout.book_id):
             inherited = BOX_WINDOWS[name]["text-align"]
         directions = ("left", "right") if in_debut else ("left", "right", "center")
@@ -1132,10 +1166,12 @@ def transform_body(body: str, layout: LegacyLayout, image_sizes: dict[str, tuple
         if node.tag == "p" and len(node) == 1 and not (node.text or "").strip() and not (node[0].tail or "").strip():
             child_cls = classes(node[0])
             direction = next((d for d in directions if child_cls & {f"align-{d}", f"mono-{d}"}), direction)
+        if solid:
+            direction = "center"
         if direction and (node.tag in BLOCKS or cls & {"align-left", "align-right", "align-center", "mono-left", "mono-right", "mono-center"}):
             set_style(node, text_align=f"{direction} !important", text_indent="0")
         for child in node:
-            align(child, direction, in_debut)
+            align(child, direction, in_debut, solid)
 
     align(root)
     for node in root.iter():
