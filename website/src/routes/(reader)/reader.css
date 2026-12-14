@@ -838,7 +838,7 @@ body .reader-container .smoke-text :is(strong, b) {
   position: static;
   display: inline;
   -webkit-text-stroke: 0;
-  font-family: "Noto Sans", sans-serif;
+  font-family: "Noto Sans", 'Reader Symbols', sans-serif;
 }
 
 [data-ws-no-text-color] .hex-outline {
@@ -1028,7 +1028,7 @@ pre.gauge {
   margin: 0.75em auto;
   padding: 0.25em 0;
   text-align: center;
-  font-family: monospace;
+  font-family: 'Reader Symbols', monospace;
   font-size: 1em;
   line-height: 1.5;
   background: transparent;
@@ -1082,26 +1082,26 @@ body:not(.snippet-preview) .reader-container pre.gauge {
 }
 
 .handwritten {
-  font-family: 'Caveat', 'Segoe Script', 'Bradley Hand', 'Snell Roundhand', 'Apple Chancery', cursive;
+  font-family: 'Caveat', 'Reader Symbols', 'Segoe Script', 'Bradley Hand', 'Snell Roundhand', 'Apple Chancery', cursive;
   font-weight: 500;
 }
 
 .lato {
-  font-family: 'Lato', 'Helvetica Neue', 'Arial', sans-serif;
+  font-family: 'Lato', 'Reader Symbols', 'Helvetica Neue', 'Arial', sans-serif;
   font-weight: 300;
 }
 
 .fox {
-  font-family: 'Gowun Batang', 'Georgia', serif;
+  font-family: 'Gowun Batang', 'Reader Symbols', 'Georgia', serif;
   font-size: 1.08em;
 }
 
 .eb-garamond {
-  font-family: 'EB Garamond', 'Georgia', serif;
+  font-family: 'EB Garamond', 'Reader Symbols', 'Georgia', serif;
 }
 
 .contaminated {
-  font-family: 'Hakgyoansim_NalgaeR', 'Comic Neue', 'Comic Sans MS', 'Comic Sans', cursive;
+  font-family: 'Hakgyoansim_NalgaeR', 'Reader Symbols', 'Comic Neue', 'Comic Sans MS', 'Comic Sans', cursive;
   /* Size this face independently; its metrics make x-height adjustment unreliable. */
   font-size-adjust: none;
   font-size: 1.15em;
@@ -1109,11 +1109,11 @@ body:not(.snippet-preview) .reader-container pre.gauge {
 }
 
 .paulo-bittencourt {
-  font-family: 'Paulo Bittencourt', 'Segoe Script', 'Bradley Hand', 'Snell Roundhand', 'Apple Chancery', cursive;
+  font-family: 'Paulo Bittencourt', 'Reader Symbols', 'Segoe Script', 'Bradley Hand', 'Snell Roundhand', 'Apple Chancery', cursive;
 }
 
 .nanum-barun-gothic {
-  font-family: 'Nanum Barun Gothic', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-family: 'Nanum Barun Gothic', 'Reader Symbols', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   font-weight: 200;
 }
 
@@ -1122,19 +1122,19 @@ body:not(.snippet-preview) .reader-container pre.gauge {
 }
 
 .chungju-kimsaeng {
-  font-family: 'Chungju KimSaeng', 'Nanum Barun Gothic', sans-serif;
+  font-family: 'Chungju KimSaeng', 'Reader Symbols', 'Nanum Barun Gothic', sans-serif;
 }
 
 .vcr-osd-mono {
-  font-family: 'VCR OSD Mono', 'Courier New', Courier, monospace;
+  font-family: 'VCR OSD Mono', 'Reader Symbols', 'Courier New', Courier, monospace;
 }
 
 .braun-handwriting {
-  font-family: 'Gabia Maeumgyeol', 'Segoe Script', 'Bradley Hand', 'Snell Roundhand', 'Apple Chancery', cursive;
+  font-family: 'Gabia Maeumgyeol', 'Reader Symbols', 'Segoe Script', 'Bradley Hand', 'Snell Roundhand', 'Apple Chancery', cursive;
 }
 
 .noto-sans {
-  font-family: 'Noto Sans', 'Helvetica Neue', 'Arial', sans-serif;
+  font-family: 'Noto Sans', 'Reader Symbols', 'Helvetica Neue', 'Arial', sans-serif;
   font-weight: 400;
 }
 
@@ -1143,20 +1143,20 @@ body:not(.snippet-preview) .reader-container pre.gauge {
 }
 
 .noto-emoji {
-  font-family: 'Noto Emoji';
+  font-family: 'Noto Emoji', 'Reader Symbols';
   font-size: 2em;
 }
 
 .kcc-an-changho {
-  font-family: 'KCC An Changho', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-family: 'KCC An Changho', 'Reader Symbols', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
 }
 
 .diphylleia {
-  font-family: 'Diphylleia', 'Georgia', serif;
+  font-family: 'Diphylleia', 'Reader Symbols', 'Georgia', serif;
 }
 
 .crimson-old-style {
-  font-family: 'Crimson Pro', 'Georgia', serif;
+  font-family: 'Crimson Pro', 'Reader Symbols', 'Georgia', serif;
   font-weight: 500;
 }
 
@@ -1165,12 +1165,12 @@ body:not(.snippet-preview) .reader-container pre.gauge {
 }
 
 .macho {
-  font-family: 'Macho', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-family: 'Macho', 'Reader Symbols', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   font-size: 1.1em;
 }
 
 .ibm-plex-sans {
-  font-family: 'IBM Plex Sans', 'Helvetica Neue', 'Arial', sans-serif;
+  font-family: 'IBM Plex Sans', 'Reader Symbols', 'Helvetica Neue', 'Arial', sans-serif;
   font-weight: 200;
 }
 
@@ -1179,93 +1179,93 @@ body:not(.snippet-preview) .reader-container pre.gauge {
 }
 
 .tenada {
-  font-family: 'Tenada', 'Georgia', serif;
+  font-family: 'Tenada', 'Reader Symbols', 'Georgia', serif;
 }
 
 .unlucky {
-  font-family: 'BMKkubulim', sans-serif;
+  font-family: 'BMKkubulim', 'Reader Symbols', sans-serif;
 }
 
 .mbc-1961 {
-  font-family: 'MBC 1961', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-family: 'MBC 1961', 'Reader Symbols', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
 }
 
 .danjo {
-  font-family: 'Danjo-bold-Regular', sans-serif;
+  font-family: 'Danjo-bold-Regular', 'Reader Symbols', sans-serif;
 }
 
 .sf-mike {
-  font-family: 'SF-Mike', sans-serif;
+  font-family: 'SF-Mike', 'Reader Symbols', sans-serif;
 }
 
 .autodex {
-  font-family: 'Autodex', sans-serif;
+  font-family: 'Autodex', 'Reader Symbols', sans-serif;
 }
 
 .choi-hand {
-  font-family: 'Miraena-mu', 'KimjungchulScript-Light', 'Segoe Script', 'Bradley Hand', 'Snell Roundhand', 'Apple Chancery', cursive;
+  font-family: 'Miraena-mu', 'Reader Symbols', 'KimjungchulScript-Light', 'Segoe Script', 'Bradley Hand', 'Snell Roundhand', 'Apple Chancery', cursive;
 }
 
 .judgement {
-  font-family: 'Jeongseon Arirang', sans-serif;
+  font-family: 'Jeongseon Arirang', 'Reader Symbols', sans-serif;
   font-size: 1.25em;  
 }
 
 .incheongyoyugsimin {
-  font-family: 'Incheongyoyugsimin', sans-serif;
+  font-family: 'Incheongyoyugsimin', 'Reader Symbols', sans-serif;
 }
 
 .kccimkwontaek {
-  font-family: 'KCCImkwontaek', sans-serif;
+  font-family: 'KCCImkwontaek', 'Reader Symbols', sans-serif;
 }
 
 .ssm2 {
-  font-family: 'Dunggeunmo', sans-serif;
+  font-family: 'Dunggeunmo', 'Reader Symbols', sans-serif;
 }
 
 .mts2 {
-  font-family: 'Hakgyoansim Byeolbichhaneul OTF B', sans-serif;
+  font-family: 'Hakgyoansim Byeolbichhaneul OTF B', 'Reader Symbols', sans-serif;
 }
 
 .hlm {
-  font-family: 'KCC-Sonkeechung', sans-serif;
+  font-family: 'KCC-Sonkeechung', 'Reader Symbols', sans-serif;
 }
 
 .bluedragon {
-    font-family: 'GabiaCheongyeon', serif;
+    font-family: 'GabiaCheongyeon', 'Reader Symbols', serif;
 }
 
 .lop {
-  font-family: 'MapoFlowerIsland', serif;
+  font-family: 'MapoFlowerIsland', 'Reader Symbols', serif;
   vertical-align: .08em;
 }
 
 .monastery {
-  font-family: 'BMEuljiro10yearslater', serif;
+  font-family: 'BMEuljiro10yearslater', 'Reader Symbols', serif;
 }
 
 .wash {
-  font-family: 'MapoMaponaru', serif;
+  font-family: 'MapoMaponaru', 'Reader Symbols', serif;
 }
 
 .train-station {
-  font-family: 'Nanum Gothic', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-family: 'Nanum Gothic', 'Reader Symbols', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
 }
 
 .joseon-100year {
-  font-family: 'Chosun Centennial', 'Georgia', serif;
+  font-family: 'Chosun Centennial', 'Reader Symbols', 'Georgia', serif;
 }
 
 .twinklecasino {
-  font-family: 'HS Bombaram', 'Georgia', serif;
+  font-family: 'HS Bombaram', 'Reader Symbols', 'Georgia', serif;
 }
 
 .hanbitlibrary {
-  font-family: 'Jeonju Wanpanbon', serif;
+  font-family: 'Jeonju Wanpanbon', 'Reader Symbols', serif;
 }
 
 .birthdaygift {
-  font-family: 'MapoBackpacking', 'Georgia', serif;
+  font-family: 'MapoBackpacking', 'Reader Symbols', 'Georgia', serif;
 }
 
 /*
@@ -1384,7 +1384,7 @@ body:not(.snippet-preview) .reader-container pre.gauge {
 
 
 .mono {
-  font-family: 'Courier New', Courier, monospace;
+  font-family: 'Courier New', 'Reader Symbols', Courier, monospace;
   font-weight: bold;
   font-size: 1.03em;
 }
@@ -2104,7 +2104,7 @@ body .reader-container .alert-window.alert-window
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   color: var(--color-base-content);
-  font-family: var(--chapter-font, inherit);
+  font-family: 'Reader Symbols', var(--chapter-font, inherit);
   font-size: 0.85rem;
   font-weight: 400;
   line-height: 1.55;
@@ -2223,7 +2223,7 @@ body .reader-container .alert-window.alert-window
 
 .footnotes {
   margin-top: 0;
-  font-family: var(--chapter-font, inherit);
+  font-family: 'Reader Symbols', var(--chapter-font, inherit);
   font-size: calc(var(--chapter-size, 1rem) * 0.85);
   line-height: var(--chapter-lh, 1.6);
   color: oklch(0.6 0 0);

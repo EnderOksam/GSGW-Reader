@@ -17,7 +17,7 @@
   padding: 1.25rem;
   line-height: var(--chapter-lh, 1.6);
   color: var(--color-base-content);
-  font-family: var(--chapter-font, 'Inter', system-ui, sans-serif);
+  font-family: 'Reader Symbols', var(--chapter-font, 'Inter', system-ui, sans-serif);
 }
 
 @media (min-width: 640px) {
@@ -39,7 +39,7 @@
       0 4px 24px oklch(0 0 0 / 0.4),
       0 0 0 1px oklch(0.95 0 0 / 0.02) inset;
   padding: 1em 1em 0.75em;
-  font-family: Noto Sans, system-ui, sans-serif;
+  font-family: Noto Sans, 'Reader Symbols', system-ui, sans-serif;
   text-align: inherit;
   font-weight: 600;
   color: oklch(0.75 0.06 260 / 0.9);
@@ -59,7 +59,7 @@
   background: var(--window-border);
   color: oklch(0.95 0 0);
   padding: 0.375em 0.875em;
-  font-family: monospace;
+  font-family: 'Reader Symbols', monospace;
   font-size: 1em;
   letter-spacing: 0.375em;
   margin: -1em -1em 0.75em;
@@ -122,7 +122,7 @@
     0 0 0 1px oklch(0.95 0 0 / 0.02) inset;
   padding: 1em 1em 0.75em;
   text-align: inherit;
-  font-family: Noto Sans, system-ui, sans-serif;
+  font-family: Noto Sans, 'Reader Symbols', system-ui, sans-serif;
   font-weight: 600;
   color: oklch(0.7 0.08 245 / 0.9);
 }
@@ -141,7 +141,7 @@
   background: oklch(0 0 0 / 0.25);
   color: oklch(0.95 0 0);
   padding: 0.375em 0.875em;
-  font-family: monospace;
+  font-family: 'Reader Symbols', monospace;
   font-size: 1em;
   letter-spacing: 0.375em;
   margin: -1em -1em 0.75em;
@@ -204,7 +204,7 @@
       0 0 0 1px oklch(0.95 0 0 / 0.02) inset;
   padding: 1.25em 2em 1em;
   text-align: inherit;
-  font-family: Noto Sans, system-ui, sans-serif;
+  font-family: Noto Sans, 'Reader Symbols', system-ui, sans-serif;
   font-weight: 600;
   color: oklch(0.75 0.06 260 / 0.9);
 }
@@ -272,7 +272,7 @@
       0 4px 24px oklch(0 0 0 / 0.4),
       0 0 0 1px oklch(0.95 0 0 / 0.02) inset;
   padding: 1.25em 2em 1em;
-  font-family: Noto Sans, system-ui, sans-serif;
+  font-family: Noto Sans, 'Reader Symbols', system-ui, sans-serif;
   text-align: inherit;
   font-weight: 600;
   color: oklch(0.7 0.08 245 / 0.9);
@@ -540,7 +540,7 @@
 }
 
 .reader-container .paper-boat.paper-boat-nanum-barun-gothic {
-  font-family: 'Nanum Barun Gothic', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-family: 'Nanum Barun Gothic', 'Reader Symbols', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   font-weight: 200;
 }
 
@@ -717,7 +717,7 @@
     inset 0 0 60px oklch(0 0 0 / 0.3);
   padding: 2em 1em;
   text-align: center;
-  font-family: 'VCR OSD Mono', 'Courier New', Courier, monospace;
+  font-family: 'VCR OSD Mono', 'Reader Symbols', 'Courier New', Courier, monospace;
   font-size: clamp(1em, 8vw, 2em);
   color: oklch(0.95 0 0) !important;
   text-shadow:
@@ -1473,7 +1473,7 @@ html[data-ws-misc-plaintext] .reader-container .sms-window.sms-window {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: ui-monospace, 'Reader Symbols', SFMono-Regular, Menlo, Consolas, monospace;
   background: transparent;
   border: 0;
   border-radius: 0;
@@ -1550,7 +1550,7 @@ html[data-ws-misc-plaintext] .reader-container .alert-window.alert-window {
   text-align: inherit;
   color: inherit !important;
   overflow: visible;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: ui-monospace, 'Reader Symbols', SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 html[data-ws-misc-plaintext] .reader-container .alert-window.alert-window::after {
@@ -1823,7 +1823,7 @@ html[data-ws-misc-plaintext] .reader-container .reply-icon.reply-icon::before {
   overflow: hidden;
   padding: 0 0.75rem 0.75rem;
   box-shadow: 0 2px 12px oklch(0 0 0 / 0.3);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-family: -apple-system, 'Reader Symbols', BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
 .reader-container .twitter-embed-header {

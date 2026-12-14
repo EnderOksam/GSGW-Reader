@@ -338,6 +338,12 @@ def stylesheet(source: str, layout: LegacyLayout) -> str:
                 if first in font_classes and not re.search(r"[:\[\]]", simple):
                     selectors.append(simple)
             props = declarations(body, {"font-family", "font-size", "font-weight", "font-style", "vertical-align"})
+            # Legacy resolves fallback faces itself; these Unicode-range
+            # subsets belong only to the browser's font stack.
+            if "font-family" in props:
+                props["font-family"] = re.sub(
+                    r'''["']Reader Symbols["']\s*,\s*|,\s*["']Reader Symbols["']''',
+                    "", props["font-family"])
             if selectors and props:
                 out.append(", ".join(selectors) + " {" + "; ".join(f"{k}: {v}" for k, v in props.items()) + ";}")
     out.append(f"""

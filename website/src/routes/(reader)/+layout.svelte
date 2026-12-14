@@ -579,7 +579,7 @@
     }
   }
   .chapter-content {
-    font-family: var(--chapter-font);
+    font-family: 'Reader Symbols', var(--chapter-font);
     font-size: var(--chapter-size);
     line-height: var(--chapter-lh);
     text-align: var(--chapter-align);

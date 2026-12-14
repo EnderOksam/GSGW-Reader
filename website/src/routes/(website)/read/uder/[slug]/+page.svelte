@@ -877,7 +877,7 @@
 
   .chapter-content {
     padding: 1.25rem;
-    font-family: var(--chapter-font);
+    font-family: 'Reader Symbols', var(--chapter-font);
     font-size: var(--chapter-size);
     line-height: 1.8;
     text-align: var(--chapter-align);
