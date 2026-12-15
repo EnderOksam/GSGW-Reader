@@ -190,23 +190,27 @@
     }
   }
 
-  function topLevelBlock(node: Node, root: HTMLElement): HTMLElement | null {
-    if (node === root) return null;
-    let el: HTMLElement | null =
-      node.nodeType === Node.ELEMENT_NODE ? node as HTMLElement : node.parentElement;
-    if (!el) return null;
-    while (el.parentElement && el.parentElement !== root) {
-      el = el.parentElement;
-    }
-    return el === root ? null : el;
-  }
+  function selectionHtml(range: Range, article: HTMLElement): string {
+    let content: Node = range.cloneContents();
+    let parent = range.commonAncestorContainer.nodeType === Node.ELEMENT_NODE
+      ? range.commonAncestorContainer as HTMLElement
+      : range.commonAncestorContainer.parentElement;
 
-  function expandRangeToParagraphs(range: Range, root: HTMLElement): Range {
-    const startBlock = topLevelBlock(range.startContainer, root);
-    const endBlock = topLevelBlock(range.endContainer, root);
-    if (startBlock) range.setStart(startBlock, 0);
-    if (endBlock) range.setEnd(endBlock, endBlock.childNodes.length);
-    return range;
+    // cloneContents omits shared ancestors, including the window around its text.
+    while (parent && parent !== article) {
+      const shell = parent.cloneNode(false) as HTMLElement;
+      if (parent.matches(".wiki-window:not(.no-meta), .record-window:not(.no-meta), .note-window:not(.no-meta)")) {
+        const metadata = parent.querySelector("p");
+        if (metadata && !range.intersectsNode(metadata)) shell.classList.add("no-meta");
+      }
+      shell.appendChild(content);
+      content = shell;
+      parent = parent.parentElement;
+    }
+
+    const wrapper = document.createElement("div");
+    wrapper.appendChild(content);
+    return wrapper.innerHTML;
   }
 
   $effect(() => {
@@ -220,10 +224,7 @@
       const article = el?.closest("article");
       if (!article) return;
 
-      const cloned = range.cloneContents();
-      const wrapper = document.createElement("div");
-      wrapper.appendChild(cloned);
-      cachedSelectionHtml = wrapper.innerHTML;
+      cachedSelectionHtml = selectionHtml(range, article);
 
       if (selectionCacheExpiry) clearTimeout(selectionCacheExpiry);
       selectionCacheExpiry = setTimeout(() => { cachedSelectionHtml = ""; }, 3000);
@@ -263,11 +264,7 @@
       const article = el?.closest("article");
       if (!article) return;
 
-      const cloned = range.cloneContents();
-      const wrapper = document.createElement("div");
-      wrapper.appendChild(cloned);
-
-      capturedHtml = wrapper.innerHTML;
+      capturedHtml = selectionHtml(range, article);
 
       clearSelectionCache();
       selection.removeAllRanges();
@@ -407,12 +404,12 @@
       /* Let the window's own padding be the only vertical space around it. Without this
          the preceding paragraph's margin stacks on top of padding-top, so the gap above
          is twice the gap below and the block reads as having space only before it. */
-      .snippet-preview > *:has(+ .padding-window),
-      .snippet-preview > *:has(+ .braun-tv-text),
-      .snippet-preview > *:has(+ .braun-doll-text) { margin-bottom: 0 !important; }
-      .snippet-preview > .padding-window + *,
-      .snippet-preview > .braun-tv-text + *,
-      .snippet-preview > .braun-doll-text + * { margin-top: 0 !important; }
+      .snippet-preview > .snippet-content > *:has(+ .padding-window),
+      .snippet-preview > .snippet-content > *:has(+ .braun-tv-text),
+      .snippet-preview > .snippet-content > *:has(+ .braun-doll-text) { margin-bottom: 0 !important; }
+      .snippet-preview > .snippet-content > .padding-window + *,
+      .snippet-preview > .snippet-content > .braun-tv-text + *,
+      .snippet-preview > .snippet-content > .braun-doll-text + * { margin-top: 0 !important; }
     `;
     // Mobile rasterization drops shadows; replace them with effects that survive. Scoped to the preview only.
     const rasterSafeCss = `
@@ -613,8 +610,16 @@
     `;
     styleEl.textContent = readerCss + "\n" + readerWindowsCss + "\n" + `
       .snippet-preview { --text-gutter: 0px; --window-gutter: 0px; }
-      .snippet-preview > :first-child${notPadded} { margin-top: 0 !important; padding-top: 0 !important; }
-      .snippet-preview > :last-child${notPadded} { margin-bottom: 0 !important; padding-bottom: 0 !important; }
+      .snippet-preview > .snippet-content { display: flow-root; }
+      .snippet-preview > .snippet-content > :first-child${notPadded} { margin-top: 0 !important; }
+      .snippet-preview > .snippet-content > :last-child${notPadded} { margin-bottom: 0 !important; }
+      /* Balance text-line leading against a final box, with or without a footer. */
+      .snippet-preview:has(> .snippet-content > p:first-child):has(> .snippet-content > div:last-child${notPadded}) {
+        --snippet-edge-leading: max(0px, (var(--chapter-lh, 1.8) - 1) * var(--chapter-size, 18px) * .5);
+      }
+      .snippet-preview:has(> .snippet-content:last-child) {
+        padding-bottom: calc(1.25em + var(--snippet-edge-leading, 0px)) !important;
+      }
       .snippet-preview p { margin-bottom: 1.1em; }
       .snippet-preview p:last-child { margin-bottom: 0; }
       :where(.snippet-preview) .text-faded { opacity: 0.35; }
@@ -1788,10 +1793,12 @@
       class="reader-container snippet-preview"
       style="position: relative; z-index: 1; width: 600px; padding: 1.25em 2.25em 1.25em; border-radius: 12px; border: 1px solid color-mix(in oklch, currentColor 14%, transparent); --chapter-font: 'Alegreya', 'Nanum Barun Gothic', serif; --chapter-size: 18px; --chapter-weight: 450; --chapter-lh: 1.8; font-family: 'Reader Symbols', var(--chapter-font); font-size: var(--chapter-size); font-weight: var(--chapter-weight); line-height: var(--chapter-lh);"
     >
-      {@html capturedHtml}
+      <div class="snippet-content">
+        {@html capturedHtml}
+      </div>
 
       {#if snippetShowDomain || snippetShowChapter}
-        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-top: 1.25em; padding-top: 0.75em; border-top: 1px solid currentColor; font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; font-size: 11px; letter-spacing: 0.01em; line-height: 1.3;">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-top: calc(var(--chapter-size, 18px) * 1.25 + var(--snippet-edge-leading, 0px)); padding-top: 0.75em; border-top: 1px solid currentColor; font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; font-size: 11px; letter-spacing: 0.01em; line-height: 1.3;">
           {#if snippetShowDomain}
             <span style="text-decoration: underline; text-underline-offset: 2px; color: {snippetPrimaryColor}; font-weight: 700; white-space: nowrap; flex-shrink: 0; word-break: normal; overflow-wrap: normal;">ireum.pages.dev</span>
           {:else}
