@@ -54,8 +54,8 @@
   const debutParts: Part[] = [
     { id: "part1", label: "Part 1", range: "Chapters 1–147", status: "Formatted" },
     { id: "part2", label: "Part 2", range: "Chapters 148–364", status: "Formatted" },
-    { id: "part3", label: "Part 3", range: "Chapters 365–451", status: "Ongoing" },
-    { id: "part4", label: "Part 4", range: "Chapters 452–644", status: "Unformatted" },
+    { id: "part3", label: "Part 3", range: "Chapters 365–451", status: "Formatted" },
+    { id: "part4", label: "Part 4", range: "Chapters 452–644", status: "Ongoing" },
     { id: "complete", label: "Complete", range: "All 644 chapters", status: "Semi Formatted" },
   ];
 
