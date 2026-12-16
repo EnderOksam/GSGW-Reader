@@ -2,25 +2,56 @@
   "announcements": [
     {
       "title": "<@&1523884481780650104>",
-      "date": "2026-12-09",
-      "short": "@DoD Releases\n\nAttention, Loviewers! (˶ᵔ ᵕ ᵔ˶)♡\n\n- **DOD:** Chapters 416-436 edited and formatted by Lei (me) and checked against the official translation.\n\n[Read DOD](https://ireum.pages.dev/book/debut/)\n\n**Other Updates by Ender Oksam, Lei, and Sen**\n\n- **DOD Octagonal Windows** — Added a new octagonal window design inspired by the appearance of the system windows in the manhwa!\n\n- **DOD Window Customization** — You can now switch between Octagonal and Rectangular window designs based on your personal preference.\n\nSimply go to **Window Settings → DoD window shape** to select your preferred design!\n\n- **DOD EPUB Comment Windows** — Fixed the rendering issues with comment windows in the EPUB version, ensuring that comments, replies, and nested replies display properly.\n\n-# Additional EPUB reader recommendations have also been added, so feel free to check them out and see which one works best for you!\n\nHappy reading!",
+      "date": "2026-12-16",
+      "short": "@DoD Releases\n\nAttention, Loviewers! (˶ᵔ ᵕ ᵔ˶)♡\n\n- **DOD: ** Chapters 437–457 have been edited and formatted by Lei (me) and checked against the official translation.\n\n- **DOD Part 3 EPUB** — Ongoing → Formatted!\n\n[Read DOD](https://ireum.pages.dev/book/debut/)\n\n**Snippet Updates by Lei**\n\n- **iOS Snippet Rendering:** Fixed most snippet rendering issues on iOS. Apple users can finally enjoy making snippets too!\n\n> Snippets allow you to turn your favorite lines or passages into shareable images! Simply highlight the text you want and select the Snippet (camera) icon.\n\n- **Save & Share Snippets:** Added the option to save snippets directly to Photos or share them with other apps on iOS.\n\nHappy reading! ♡",
       "long": "",
       "author": "Lei",
       "tags": [
-        "DoD Releases"
+        "DoD Releases",
+        "Announcements"
+      ],
+      "messageId": "1582594953241038950",
+      "discordUrl": "https://discord.com/channels/1502484309460647976/1502485142520729660/1582594953241038950",
+      "attachments": [
+        {
+          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1582594952079220786/image.png?ex=6b2351e7&is=6b220067&hm=957923ff3cdbf5358e5d53d7094d31862870f79fb6b359e7db7950e20f6afb70&",
+          "filename": "image.png",
+          "contentType": "image/png",
+          "width": 1556,
+          "height": 1474
+        },
+        {
+          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1582594952557232198/image.png?ex=6b2351e7&is=6b220067&hm=fe399214bc104485d3dfc07b9af20c6c5702c5d35fca75d8360ced7f29379ac5&",
+          "filename": "image.png",
+          "contentType": "image/webp",
+          "width": 1556,
+          "height": 1634
+        }
+      ],
+      "embeds": []
+    },
+    {
+      "title": "<@&1523884481780650104>",
+      "date": "2026-12-09",
+      "short": "@DoD Releases\n\nAttention, Loviewers! (˶ᵔ ᵕ ᵔ˶)♡\n\n- **DOD:** Chapters 416-436 edited and formatted by Lei (me) and checked against the official translation.\n\n[Read DOD](https://ireum.pages.dev/book/debut/)\n\n**Other Updates by Ender Oksam, Lei, and Sen**\n\n- **DOD Octagonal Windows** — Added a new octagonal window design inspired by the appearance of the system windows in the manhwa!\n\n- **DOD Window Customization** — You can now switch between Octagonal and Rectangular window designs based on your personal preference.\n\nSimply go to **Window Settings → DoD window shape** to select your preferred design!\n\n- **DOD EPUB Comment Windows** — Fixed the rendering issues with comment windows in the EPUB version, ensuring that comments, replies, and nested replies display properly.\n\nAdditional EPUB reader recommendations have also been added, so feel free to check them out and see which one works best for you!\n\nHappy reading!",
+      "long": "",
+      "author": "Lei",
+      "tags": [
+        "DoD Releases",
+        "Announcements"
       ],
       "messageId": "1580217052126515313",
       "discordUrl": "https://discord.com/channels/1502484309460647976/1502485142520729660/1580217052126515313",
       "attachments": [
         {
-          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1580217051212030124/image.png?ex=6b1aab50&is=6b1959d0&hm=1b5ec5fdef7c1911978d8a15d41f5a481e75093f3c9e22382e0cc98ff836ae9d&",
+          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1580217051212030124/image.png?ex=6b233d10&is=6b21eb90&hm=e0f3ee1c3e0ec0df86a9d09840cd020ebe47face67820e243e4f0f5e7fb957bf&",
           "filename": "image.png",
           "contentType": "image/png",
           "width": 1102,
           "height": 832
         },
         {
-          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1580217051648102614/image.png?ex=6b1aab50&is=6b1959d0&hm=157c3defe0890babc6b6326eba3d03ab3ba8509f01853dee9f00b6cf294306bc&",
+          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1580217051648102614/image.png?ex=6b233d10&is=6b21eb90&hm=32b3befa1a92bd99f0b44ec517e393d77992acc422ec28302c4fe4f41af33552&",
           "filename": "image.png",
           "contentType": "image/webp",
           "width": 638,
@@ -65,14 +96,14 @@
       "discordUrl": "https://discord.com/channels/1502484309460647976/1502485142520729660/1576070130641932499",
       "attachments": [
         {
-          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1576070129446555728/image.png?ex=6b1a15b0&is=6b18c430&hm=d35b6acf62438af5ad00aedeb3b544bdcf9e8439793c91fe45af0e0f988101fb&",
+          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1576070129446555728/image.png?ex=6b235030&is=6b21feb0&hm=a1ad9d9e4fa4d075453dffae891d2d7e890d8fa254dda9c9905217d9b7d26d35&",
           "filename": "image.png",
           "contentType": "image/png",
           "width": 615,
           "height": 895
         },
         {
-          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1576070129886699550/image.png?ex=6b1a15b0&is=6b18c430&hm=f4aa14ad2cf45840960f4b91d66258c1a5be88142828cb73e164e354da086729&",
+          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1576070129886699550/image.png?ex=6b235030&is=6b21feb0&hm=f6b6021bf840f88214a29778865d3dcb39c8078759940fcf37b608e5e0984dec&",
           "filename": "image.png",
           "contentType": "image/png",
           "width": 630,
@@ -94,7 +125,7 @@
       "discordUrl": "https://discord.com/channels/1502484309460647976/1502485142520729660/1574646666059841556",
       "attachments": [
         {
-          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1574646665644871871/image.png?ex=6b1a2dfc&is=6b18dc7c&hm=32b8aa431d30f576251b66cb2396d7e88339ed5330d029bb79571e82ceacac0d&",
+          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1574646665644871871/image.png?ex=6b22bfbc&is=6b216e3c&hm=f881139af39a3beb0625552982180f7101c9e55093f4ddd7359cbcdffdfa0498&",
           "filename": "image.png",
           "contentType": "image/webp",
           "width": 1915,
@@ -118,14 +149,14 @@
       "discordUrl": "https://discord.com/channels/1502484309460647976/1502485142520729660/1572110283600568430",
       "attachments": [
         {
-          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1572110282614902814/image.png?ex=6b1a2e4b&is=6b18dccb&hm=7bd5f5169c6c2e9a408d77498266a8bd85296f3b2b9752da6a79a6ea5f4f816f&",
+          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1572110282614902814/image.png?ex=6b22c00b&is=6b216e8b&hm=6ae1a2e1fe2dbd60bfaff1bb47a990b5a151525a80f1bf7463d5a29c4b37093c&",
           "filename": "image.png",
           "contentType": "image/png",
           "width": 2388,
           "height": 2178
         },
         {
-          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1572110283156099082/image.png?ex=6b1a2e4b&is=6b18dccb&hm=99df20a013325db0ecf44ca1f0e06b74db1e4e082cdf3b50a7f3f0466d65e205&",
+          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1572110283156099082/image.png?ex=6b22c00b&is=6b216e8b&hm=02fda1558103817450c69eb43670de93e55ccd4b7453fef64668b3566b1ad690&",
           "filename": "image.png",
           "contentType": "image/png",
           "width": 2388,
@@ -205,14 +236,14 @@
       "discordUrl": "https://discord.com/channels/1502484309460647976/1502485142520729660/1563426409127485520",
       "attachments": [
         {
-          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1563426408137621524/image.png?ex=6b1a3ace&is=6b18e94e&hm=16165666810bf0ea0d3ef2ee55826123ddd9af96489d128331b1bb110356c2e4&",
+          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1563426408137621524/image.png?ex=6b22cc8e&is=6b217b0e&hm=fbf8391355deb586e5e0794c5a52f43b1ab876d8a300565129d744028f292b31&",
           "filename": "image.png",
           "contentType": "image/webp",
           "width": 632,
           "height": 680
         },
         {
-          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1563426408557056050/image.png?ex=6b1a3ace&is=6b18e94e&hm=196da762689f6a2eb83fc53ea6ecc07fd63446657ffe53a7a2706f9fed91fdc8&",
+          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1563426408557056050/image.png?ex=6b22cc8e&is=6b217b0e&hm=dfcc882623503b8ac4e38febadb7d96a638d74b961bcefa78033fbb778dabf01&",
           "filename": "image.png",
           "contentType": "image/png",
           "width": 1680,
@@ -234,7 +265,7 @@
       "discordUrl": "https://discord.com/channels/1502484309460647976/1502485142520729660/1563183717181161552",
       "attachments": [
         {
-          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1563183716396699758/IMG_7407.png?ex=6b1aaa48&is=6b1958c8&hm=5f04322d6fbce5f347eb191ab8d953696abdbfd87896a749a032f74101330524&",
+          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1563183716396699758/IMG_7407.png?ex=6b233c08&is=6b21ea88&hm=246b999ba72b979b299aa7b354d8161cd48ae09d3b8d6c74f1fd43a32ae364ef&",
           "filename": "IMG_7407.png",
           "contentType": "image/png",
           "width": 1170,
@@ -270,7 +301,7 @@
       "discordUrl": "https://discord.com/channels/1502484309460647976/1502485142520729660/1560578630189449246",
       "attachments": [
         {
-          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1560578629874753556/IMG_1647.jpg?ex=6b1a6a9b&is=6b19191b&hm=6e3de3a6f3398680263fa8c0365a56419b653189e3e69d69b3c3dac6aaf403f4&",
+          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1560578629874753556/IMG_1647.jpg?ex=6b22fc5b&is=6b21aadb&hm=ee4dad5aa7e14fd9e5e318333418d7ffb164cfd96b6b6a09a41170ea7b8b7f92&",
           "filename": "IMG_1647.jpg",
           "contentType": "image/jpeg",
           "width": 1282,
@@ -300,7 +331,7 @@
       "discordUrl": "https://discord.com/channels/1502484309460647976/1502485142520729660/1559030228226019328",
       "attachments": [
         {
-          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1559030227764781126/IMG_1591.png?ex=6b1a0e8b&is=6b18bd0b&hm=d2bab3d789b214e23b5171d1af9ed51d2693bf73193f16d504bb53bb02c6cd7c&",
+          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1559030227764781126/IMG_1591.png?ex=6b23490b&is=6b21f78b&hm=ca6842b10a3d49756dab0b1951c1e76a886d0cb4e2f891db823f112a370f8dac&",
           "filename": "IMG_1591.png",
           "contentType": "image/png",
           "width": 1012,
@@ -336,28 +367,6 @@
           "url": "https://ireum.pages.dev/book/debut/",
           "image": null,
           "thumbnail": "https://ireum.pages.dev/_app/immutable/assets/debut-banner.iS5kkjif.png"
-        }
-      ]
-    },
-    {
-      "title": "<@&1518774394757845132>",
-      "date": "2026-10-03",
-      "short": "@GSGW Releases\n\n- **PART 3** Chapters 372-381 moved to FANTL\n-# additional edit by Lei (me)\n\n[Read GSGW](https://ireum.pages.dev/book/gsgw/)",
-      "long": "",
-      "author": "Lei",
-      "tags": [
-        "GSGW Releases"
-      ],
-      "messageId": "1555836513005211718",
-      "discordUrl": "https://discord.com/channels/1502484309460647976/1502485142520729660/1555836513005211718",
-      "attachments": [],
-      "embeds": [
-        {
-          "title": "Got Dropped into a Ghost Story, Still Gotta Work",
-          "description": "A pop-up event for some 'modern fantasy' media… I loved so much that I even took a precious day off work to attend.\n\nOn that day, I ended up transmigrating as a character in that very fantasy world.",
-          "url": "https://ireum.pages.dev/book/gsgw/",
-          "image": null,
-          "thumbnail": "https://ireum.pages.dev/_app/immutable/assets/web-gsgw-banner.C9MvcotB.jpg"
         }
       ]
     }
