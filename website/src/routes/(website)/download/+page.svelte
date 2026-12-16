@@ -543,7 +543,7 @@
             </div>
             <div>
               <span class="font-semibold text-white">Suwatte</span>
-              <p class="text-xs text-base-content/60">Lei really likes this one. It’s an iOS reader for manga, comics, and novels, with EPUB/PDF support. Available on the App Store in the US and Canada, or worldwide via TestFlight. For access, visit https://www.suwatte.app/</p>
+              <p class="text-xs text-base-content/60">Lei really likes this one. It’s an iOS reader for manga, comics, and novels, with EPUB/PDF support.</p>
             </div>
             <div>
               <span class="font-semibold text-white">PocketBook / BookFusion</span>
