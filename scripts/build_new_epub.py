@@ -1993,6 +1993,7 @@ def convert_chapter(content, ctx):
     Returns (html_body, footnotes_html).
     """
 
+    content = build_library.resolve_dash_joiners(content)
     content = process_twitter_urls(content)
 
     tw_placeholders = {}

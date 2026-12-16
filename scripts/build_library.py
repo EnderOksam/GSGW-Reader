@@ -24,6 +24,11 @@ DEBUT_IMAGE_SUFFIXES = (".webp", ".png", ".jpg", ".jpeg")
 UNKNOWN = "\u25a0\u25a0"
 
 
+def resolve_dash_joiners(text):
+    """Keep no-break dash entities intact through per-character text effects."""
+    return re.sub(r"([-–—])&#8288;&nbsp;", lambda match: match[1] + "\u2060\u00a0", text)
+
+
 # =========================================================
 # SHARED DEBUT ALERT COLORS
 # =========================================================

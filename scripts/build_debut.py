@@ -235,6 +235,7 @@ def comment_window_replacer(match):
 # =========================================================
 
 def convert_chapter(content):
+    content = build_library.resolve_dash_joiners(content)
 
     content = bw.process_twitter_urls(content)
 

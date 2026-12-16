@@ -183,6 +183,14 @@ $!
 
 ### Other
 
+To keep a leading dialogue dash with long, unspaced text, put a word joiner (`&#8288;`) immediately after the dash, followed by a nonbreaking space:
+
+```text
+–&#8288;&nbsp;Theyfoundthebackyardnonononono!
+```
+
+The word joiner prevents the dash from sitting alone on a line. The long text can still wrap within the reader's width; `&nbsp;` alone does not prevent a break immediately after a dash.
+
 | Tag | Effect |
 |-----|--------|
 | `-# text #-` | Sub/small text |

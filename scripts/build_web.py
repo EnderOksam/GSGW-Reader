@@ -1506,6 +1506,7 @@ def transition_replacer(match):
 
 def convert_chapter(content, *, chapter1_gsgw=False):
 
+    content = build_library.resolve_dash_joiners(content)
     content = process_twitter_urls(content)
 
     # protect twitter-embed divs from SIMPLE_REPLACEMENTS

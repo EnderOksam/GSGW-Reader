@@ -515,6 +515,8 @@ function renderFootnoteText(text: string): string {
 
 export function preprocessMarkdown(text: string, book: string = "gsgw"): string {
   let s = text.replace(/\r\n/g, "\n");
+  // Decode the prefix before character effects can split an entity into letters.
+  s = s.replace(/([-–—])&#8288;&nbsp;/g, "$1\u2060\u00a0");
   // Protect Markdown escapes before custom formatting turns text into HTML.
   // Restore as entities afterwards so literal punctuation cannot become markup.
   const escapedPunctuation: string[] = [];
