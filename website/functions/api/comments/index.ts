@@ -145,13 +145,15 @@ export const onRequestPost = async (context: any): Promise<Response> => {
   if (!body || body.length > MAX_BODY) return error(`Comment must be 1-${MAX_BODY} characters`);
 
   let parentId: number | null = null;
+  let replyRecipientId: number | null = null;
   if (payload.parentId) {
-    const parent = await first<{ id: number; parent_id: number | null; chapter: string }>(
+    const parent = await first<{ id: number; parent_id: number | null; user_id: number; chapter: string }>(
       env,
-      "SELECT id, parent_id, chapter FROM comments WHERE id = ? AND deleted = 0",
+      "SELECT id, parent_id, user_id, chapter FROM comments WHERE id = ? AND deleted = 0",
       [payload.parentId]
     );
     if (!parent || parent.chapter !== chapter) return error("Invalid parent comment");
+    replyRecipientId = parent.user_id;
     parentId = parent.parent_id ?? parent.id;
   }
 
@@ -161,6 +163,19 @@ export const onRequestPost = async (context: any): Promise<Response> => {
     [chapter, user.id, parentId, body]
   );
   const id = Number(result.meta?.last_row_id);
+  if (replyRecipientId !== null && replyRecipientId !== user.id) {
+    await run(
+      env,
+      "DELETE FROM notifications WHERE reply_comment_id = ?",
+      [id]
+    );
+    await run(
+      env,
+      `INSERT OR IGNORE INTO notifications (recipient_user_id, reply_comment_id, created_at)
+       VALUES (?, ?, datetime('now'))`,
+      [replyRecipientId, id]
+    );
+  }
   const row = await first<CommentRow>(
     env,
     `SELECT ${COMMENT_COLUMNS}

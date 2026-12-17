@@ -198,6 +198,7 @@
   async function postNew(body: string) {
     await api.postComment(chapter, body, null);
     await refreshRoots();
+    window.dispatchEvent(new Event("gsgw-notifications-refresh"));
   }
 
   async function postReply(parentId: number, body: string) {
@@ -223,6 +224,7 @@
         if (highlightId === id) highlightId = null;
       }, 1800);
     }
+    window.dispatchEvent(new Event("gsgw-notifications-refresh"));
   }
 
   async function reactChapter(emoji: string) {

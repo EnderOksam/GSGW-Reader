@@ -84,6 +84,31 @@
     } catch {}
     refreshAnnouncementUnread();
     void initializeNotifications();
+
+    const refresh = () => {
+      void refreshNotifications();
+    };
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key?.startsWith("gsgw-notification-state:") || event.key === ANNOUNCEMENT_SEEN_KEY) {
+        refresh();
+      }
+    };
+    const poll = window.setInterval(refresh, 30_000);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", handleVisibility);
+    window.addEventListener("storage", handleStorage);
+    window.addEventListener("gsgw-notifications-refresh", refresh);
+
+    return () => {
+      window.clearInterval(poll);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", handleVisibility);
+      window.removeEventListener("storage", handleStorage);
+      window.removeEventListener("gsgw-notifications-refresh", refresh);
+    };
   });
 
   function notificationStateKey(userId: number) {
@@ -136,6 +161,16 @@
     await loadMe();
     if (me) await loadNotifications();
   }
+
+  async function refreshNotifications() {
+    await loadMe();
+    if (me) await loadNotifications();
+  }
+
+  $effect(() => {
+    void page.url.pathname;
+    if (meReady) void refreshNotifications();
+  });
 
   function notificationChapterInfo(chapter: string) {
     const segments = chapter.split("/").filter(Boolean);
