@@ -294,7 +294,7 @@ On that day, I ended up transmigrating as a character in that very fantasy world
           </a>
         </div>
       {/if}
-      <Notifications variant="home" {announcements} />
+      <Notifications variant="home" initialMode="announcements" {announcements} />
     </div>
   </div>
 </div>

@@ -4,6 +4,7 @@
   import { page } from "$app/state";
   import Avatar from "./Avatar.svelte";
   import * as api from "./comments-api";
+  import chapterMeta from "../meta.json";
 
   type Variant = "home" | "reader";
   type Mode = "notifications" | "announcements";
@@ -152,9 +153,35 @@
       : chapter;
     const encodedChapter = canonicalChapter.split("/").map(encodeURIComponent).join("/");
 
+    let chapterTitle = "";
+    type ChapterMetaEntry = { title?: string; slug?: string };
+    const meta = chapterMeta as unknown as {
+      gsgw?: Record<string, ChapterMetaEntry[]>;
+      manwha?: Record<string, ChapterMetaEntry[]>;
+      debut?: Record<string, ChapterMetaEntry[]>;
+      uder?: { records?: ChapterMetaEntry[] };
+    };
+    if (bookSlug === "gsgw") {
+      const tl = segments.length === 4 ? segments[2] : "fantl";
+      chapterTitle = meta.gsgw?.[tl]?.find((item) => item.slug === chapterSlug)?.title ?? "";
+    } else if (bookSlug === "manwha") {
+      const tl = segments.length === 4 ? segments[2] : "flame comics";
+      chapterTitle = meta.manwha?.[tl]?.find((item) => item.slug === chapterSlug)?.title ?? "";
+    } else if (bookSlug === "debut") {
+      const tl = segments.length === 4 ? segments[2] : "debutformatted";
+      chapterTitle = meta.debut?.[tl]?.find((item) => item.slug === chapterSlug)?.title ?? "";
+    } else if (bookSlug === "uder") {
+      chapterTitle = meta.uder?.records?.find((item) => item.slug === chapterSlug)?.title ?? "";
+    }
+
+    const normalizedTitle = chapterTitle === `Chapter ${chapterSlug}` ? "" : chapterTitle;
+    const chapterLabel = normalizedTitle
+      ? `Ch. ${chapterSlug} - ${normalizedTitle}`
+      : `Ch. ${chapterSlug}`;
+
     return {
       bookLabel: bookLabels[bookSlug] ?? bookSlug.toUpperCase(),
-      chapterLabel: `Chapter ${chapterSlug}`,
+      chapterLabel,
       chapterHref: `/${encodedChapter}#comments`,
     };
   }
@@ -329,7 +356,7 @@
 
 {#if variant === "home"}
   <div class="tooltip relative" data-tip="Announcements & notifications">
-    <button onclick={() => openNotifications("notifications")} class="btn btn-square btn-lg md:btn-xl bg-black/60 hover:bg-warning/20 border border-white/10 hover:border-warning/40 text-warning/80 hover:text-warning shadow-lg backdrop-blur-md transition-all duration-300 relative" aria-label="Open announcements and notifications">
+    <button onclick={() => openNotifications(canToggle ? "announcements" : "notifications")} class="btn btn-square btn-lg md:btn-xl bg-black/60 hover:bg-warning/20 border border-white/10 hover:border-warning/40 text-warning/80 hover:text-warning shadow-lg backdrop-blur-md transition-all duration-300 relative" aria-label="Open announcements and notifications">
       <Icon icon="mdi:bell-outline" class="size-5 md:size-7" />
       {#if showDot}
         <span class="absolute top-2 right-2 inline-block w-2 h-2 rounded-full bg-warning animate-pulse shadow-[0_0_6px_2px_rgba(255,224,102,0.45)] pointer-events-none"></span>
@@ -344,7 +371,7 @@
     aria-label="Open notifications"
   >
     <div class="relative shrink-0">
-      <Icon icon="mdi:bullhorn-outline" class="size-4 text-base-content/30" />
+      <Icon icon="mdi:bell-outline" class="size-4 text-base-content/30" />
       {#if hasUnread}
         <span class="absolute -top-1 -right-1 inline-block w-2 h-2 rounded-full bg-warning animate-pulse shadow-[0_0_6px_2px_rgba(255,224,102,0.45)] pointer-events-none"></span>
       {/if}
