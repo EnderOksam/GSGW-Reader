@@ -21,10 +21,8 @@
   }
 </script>
 
-<div
-  class="overflow-hidden rounded-2xl border-0 border-base-content/10 bg-base-200 shadow-none sm:border sm:shadow-xl sm:shadow-base-content/5"
->
-  <div class="flex items-center gap-2 px-4 pb-2 pt-6 sm:px-8">
+<div>
+  <div class="flex items-center gap-2 px-4 pb-2 pt-5 sm:px-8">
     <Icon icon="lucide:message-square-text" class="size-4 shrink-0 text-base-content/30" />
     <span class="font-mono text-xs font-bold uppercase tracking-widest text-base-content/30">Comments</span>
     <span

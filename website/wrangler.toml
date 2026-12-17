@@ -7,3 +7,4 @@ compatibility_flags = ["nodejs_compat"]
 binding = "DB"
 database_name = "ireum-comments"
 database_id = "019a4843-7da8-446c-a202-b243a8b05099"
+migrations_dir = "functions/migrations"

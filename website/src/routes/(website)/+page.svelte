@@ -10,21 +10,17 @@
   import imgDebut from "$lib/assets/debut.webp";
   import imgBanner from "$lib/assets/web-gsgw-banner.jpg";
   import announcementsData from "$lib/announcements.json";
+  import Notifications from "$lib/reader/Notifications.svelte";
 
   let showBanner = $state(false);
   let ackCount = $state(0);
   let infoSeen = $state(false);
-  let hasUnreadAnnouncements = $state(false);
 
   onMount(() => {
     const stored = localStorage.getItem("gsgw-ack");
     ackCount = stored ? parseInt(stored, 10) : 0;
     if (ackCount < 2) showBanner = true;
     infoSeen = localStorage.getItem("gsgw-info-seen") === "1";
-
-    const latestAnnouncementId = announcements[0]?.messageId;
-    const lastSeenAnnouncementId = localStorage.getItem("gsgw-last-announcement");
-    hasUnreadAnnouncements = Boolean(latestAnnouncementId && latestAnnouncementId !== lastSeenAnnouncementId);
   });
 
   function handleInfoClick() {
@@ -44,7 +40,6 @@
   }
 
   let contributeModal: HTMLDialogElement;
-  let announcementsModal: HTMLDialogElement;
   let gsgwVariant = $state<"webnovel" | "manwha">("webnovel");
 
   type AnnouncementAttachment = {
@@ -93,15 +88,6 @@
       if (link) return { type: "link", text: link[1], url: link[2].replace(/\\([()])/g, "$1").replace(/\\([()])/g, "$1") };
       return { type: "text", text: part };
     });
-  }
-
-  function openAnnouncements() {
-    announcementsModal.showModal();
-    const latestAnnouncementId = announcements[0]?.messageId;
-    if (latestAnnouncementId) {
-      localStorage.setItem("gsgw-last-announcement", latestAnnouncementId);
-      hasUnreadAnnouncements = false;
-    }
   }
 
   function toggleAnnouncement(index: number) {
@@ -308,14 +294,7 @@ On that day, I ended up transmigrating as a character in that very fantasy world
           </a>
         </div>
       {/if}
-      <div class="tooltip relative" data-tip="Recent announcements">
-        <button onclick={openAnnouncements} class="btn btn-square btn-lg md:btn-xl bg-black/60 hover:bg-warning/20 border border-white/10 hover:border-warning/40 text-warning/80 hover:text-warning shadow-lg backdrop-blur-md transition-all duration-300">
-          <Icon icon="mdi:bell-outline" class="size-5 md:size-7" />
-          {#if hasUnreadAnnouncements}
-            <span class="absolute top-2 right-2 inline-block w-2 h-2 rounded-full bg-warning animate-pulse shadow-[0_0_6px_2px_rgba(255,224,102,0.45)] pointer-events-none"></span>
-          {/if}
-        </button>
-      </div>
+      <Notifications variant="home" {announcements} />
     </div>
   </div>
 </div>
@@ -357,119 +336,6 @@ On that day, I ended up transmigrating as a character in that very fantasy world
   <form method="dialog" class="modal-backdrop"><button>close</button></form>
 </dialog>
 
-<dialog bind:this={announcementsModal} class="modal backdrop:!bg-black/60 backdrop:!backdrop-blur-sm modal-bottom sm:modal-middle">
-  <div class="modal-box text-white max-w-lg bg-[#0d0d0d]/95 border border-[#b91c1c]/15 p-0 rounded-2xl shadow-2xl max-h-[85dvh] flex flex-col">
-    <div class="p-6 border-b border-white/5 flex items-center justify-between shrink-0">
-      <h3 class="text-lg font-bold text-warning flex items-center gap-2">
-        <Icon icon="mdi:bell-outline" class="size-5" />
-        Recent announcements
-      </h3>
-      <form method="dialog">
-        <button class="btn btn-ghost btn-xs btn-circle text-white/50 hover:text-white" aria-label="Close">
-          <Icon icon="mdi:close" class="size-4" />
-        </button>
-      </form>
-    </div>
-    <div class="p-6 space-y-3 overflow-y-auto">
-      {#each announcements as a, i}
-<article class="group w-full text-left flex flex-col gap-1 p-3 rounded-xl border border-white/5 bg-white/[0.02] hover:bg-white/[0.05] transition-colors">
-          <button
-            type="button"
-            onclick={() => toggleAnnouncement(i)}
-            aria-expanded={expandedAnnouncement === i}
-            class="w-full text-left flex flex-col gap-1"
-          >
-            <span class="flex items-center justify-between gap-3 w-full">
-              <span class="text-sm font-semibold leading-tight text-white">
-                {#if a.tags?.length}{a.tags.join(" · ")}&nbsp;&nbsp;&nbsp;{/if}[<time>{new Date(`${a.date}T00:00:00`).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })}</time>]
-              </span>
-            </span>
-            <span class="block text-xs text-white/75">{@render discordText(a.short)}</span>
-            {#if a.long && a.long !== a.short}
-              <span class="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-[#b91c1c] mt-0.5">
-                <Icon icon="mdi:chevron-down" class="size-3.5 transition-transform duration-300 {expandedAnnouncement === i ? 'rotate-180' : ''}" />
-                {expandedAnnouncement === i ? 'Show less' : 'Read more'}
-              </span>
-            {/if}
-          </button>
-          {#if expandedAnnouncement === i}
-            {#if a.long}
-              <div class="text-xs text-white/75 border-t border-white/5 pt-2 mt-1">{@render discordText(a.long)}</div>
-            {/if}
-            {#if a.author || a.discordUrl}
-              <div class="flex items-center justify-between gap-3 w-full border-t border-white/5 pt-2 mt-1">
-                {#if a.author}
-                  <span class="text-[10px] text-white/60">Posted by {a.author}</span>
-                {:else}
-                  <span></span>
-                {/if}
-                {#if a.discordUrl}
-                  <a href={a.discordUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[10px] font-semibold text-[#E68C78] hover:text-[#E68C78]">
-                    View on Discord
-                    <Icon icon="mdi:open-in-new" class="size-3" />
-                  </a>
-                {/if}
-              </div>
-            {/if}
-            {#if a.embeds?.length}
-              <div class="flex flex-col gap-2 w-full mt-1">
-                {#each a.embeds as embed}
-                  <div class="overflow-hidden rounded-lg border border-white/10 bg-black/20">
-                    {#if embed.image}
-                      <img src={embed.image} alt="" class="w-full max-h-72 object-cover" loading="lazy" />
-                    {/if}
-                    <div class="flex gap-3 p-3">
-                      <div class="min-w-0 flex-1">
-                        {#if embed.title}
-                          {#if embed.url}
-                            <a href={embed.url} target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-[#E68C78] hover:underline">{embed.title}</a>
-                          {:else}
-                            <p class="text-xs font-semibold text-white">{embed.title}</p>
-                          {/if}
-                        {/if}
-                        {#if embed.description}
-                          <p class="text-[11px] text-white/75 whitespace-pre-wrap mt-1 line-clamp-4">{embed.description}</p>
-                        {/if}
-                        {#if embed.url && !embed.title}
-                          <a href={embed.url} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[10px] font-semibold text-[#E68C78] hover:text-[#E68C78] mt-1">
-                            Open link
-                            <Icon icon="mdi:open-in-new" class="size-3" />
-                          </a>
-                        {/if}
-                      </div>
-                      {#if embed.thumbnail}
-                        <img src={embed.thumbnail} alt="" class="size-16 shrink-0 rounded-md object-cover bg-black/20" loading="lazy" />
-                      {/if}
-                    </div>
-                  </div>
-                {/each}
-              </div>
-            {/if}
-            {#if a.attachments?.length}
-              <div class="flex flex-col gap-2 w-full mt-1">
-                {#each a.attachments as attachment}
-                  {#if attachment.contentType?.startsWith("image/")}
-                    <a href={attachment.url} target="_blank" rel="noopener noreferrer" class="block overflow-hidden rounded-lg border border-white/5">
-                      <img src={attachment.url} alt={attachment.filename || "Announcement attachment"} class="w-full max-h-72 object-contain bg-black/20" loading="lazy" />
-                    </a>
-                  {:else}
-                    <a href={attachment.url} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[10px] text-[#E68C78] hover:text-[#E68C78]">
-                      <Icon icon="mdi:paperclip" class="size-3" />
-                      {attachment.filename || "Attachment"}
-                    </a>
-                  {/if}
-                {/each}
-              </div>
-            {/if}
-          {/if}
-        </article>
-      {:else}
-        <p class="text-xs text-center text-white/60 py-4">No announcements right now.</p>
-      {/each}
-    </div>
-  </div>
-  <form method="dialog" class="modal-backdrop"><button>close</button></form>
-</dialog>
 
 
 

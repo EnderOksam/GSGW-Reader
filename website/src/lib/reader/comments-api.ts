@@ -37,6 +37,20 @@ export interface Me {
   isAdmin: boolean;
 }
 
+export interface UserNotification {
+  id: number;
+  commentId: number;
+  chapter: string;
+  actor: string;
+  avatarUrl: string | null;
+  excerpt: string;
+  createdAt: string;
+}
+
+export interface NotificationsResponse {
+  notifications: UserNotification[];
+}
+
 const base = "";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -55,6 +69,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export function getMe(): Promise<{ user: Me | null }> {
   return request("/api/me");
+}
+
+export function getNotifications(): Promise<NotificationsResponse> {
+  return request("/api/notifications");
 }
 
 export interface CommentCounts {
