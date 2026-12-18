@@ -517,7 +517,7 @@
 {/snippet}
 
 {#if variant === "home"}
-  <div class="tooltip relative" data-tip="Announcements & notifications">
+  <div class="tooltip relative" data-tip="Announcements & Notifications">
     <button onclick={() => openNotifications(canToggle ? "announcements" : "notifications")} class="btn btn-square btn-lg md:btn-xl bg-black/60 hover:bg-warning/20 border border-white/10 hover:border-warning/40 text-warning/80 hover:text-warning shadow-lg backdrop-blur-md transition-all duration-300 relative" aria-label="Open announcements and notifications">
       <Icon icon="mdi:bell-outline" class="size-5 md:size-7" />
       {#if showDot}
