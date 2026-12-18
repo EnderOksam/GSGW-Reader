@@ -43,10 +43,14 @@ jobs:
         working-directory: website
         run: npm run build
 
+      - name: Verify deployment artifact
+        working-directory: website
+        run: node scripts/verify-build.mjs
+
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy build --project-name=ireum
+          command: pages deploy build --project-name=ireum --commit-hash=${{ github.sha }}
           workingDirectory: website

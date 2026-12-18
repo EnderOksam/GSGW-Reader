@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { version } from "$app/environment";
   import Icon from "@iconify/svelte";
   import StarField from "$lib/StarField.svelte";
   import { goto } from "$app/navigation";
@@ -148,6 +149,7 @@
 {/snippet}
 
 <svelte:head>
+  <meta name="app-version" content={version} />
   <title>GSGW-Reader</title>
   <meta
     name="description"

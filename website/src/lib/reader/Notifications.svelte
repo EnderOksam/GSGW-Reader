@@ -1,7 +1,9 @@
 ﻿<script lang="ts">
-  import { onMount, tick } from "svelte";
+  import { onMount } from "svelte";
   import Icon from "@iconify/svelte";
   import { page } from "$app/state";
+  import { browser } from "$app/environment";
+  import { afterNavigate } from "$app/navigation";
   import Avatar from "./Avatar.svelte";
   import * as api from "./comments-api";
   import chapterMeta from "../meta.json";
@@ -60,6 +62,12 @@
   let notificationsLoading = $state(false);
   let notificationsError = $state("");
   let notificationsLoadPromise: Promise<boolean> | null = null;
+  let refreshPromise: Promise<boolean> | null = null;
+  let lastRefresh = 0;
+  let mounted = false;
+  let lastPathname = "";
+  let panelRequestId = 0;
+  let dialogError = $state("");
 
   let prefs = $state({
     discord: false,
@@ -78,13 +86,15 @@
   const hasReadNotifications = $derived(
     notifications.some((notification) => notificationState.readIds.includes(notification.id)),
   );
-  const returnTo = $derived(page.url.pathname + page.url.search + page.url.hash);
+  const returnTo = $derived(page.url.pathname + (browser ? page.url.search + page.url.hash : ""));
   const isSubscribed = $derived(prefs.discord || prefs.email);
   const latestAnnouncementId = $derived(announcements[0]?.messageId ?? null);
   const canToggle = $derived(variant === "home" && announcements.length > 0);
   const showDot = $derived(hasUnread || (canToggle && hasAnnouncementUnread));
 
   onMount(() => {
+    mounted = true;
+    lastPathname = page.url.pathname;
     try {
       const raw = localStorage.getItem(PREFS_KEY);
       if (raw) prefs = { ...prefs, ...JSON.parse(raw) };
@@ -92,10 +102,10 @@
     const savedMode = storedMode();
     if (savedMode === "notifications" || (savedMode === "announcements" && canToggle)) mode = savedMode;
     refreshAnnouncementUnread();
-    void initializeNotifications();
+    void refreshNotifications();
 
     const refresh = () => {
-      void refreshNotifications();
+      if (!document.hidden) void refreshNotifications();
     };
     const handleVisibility = () => {
       if (document.visibilityState === "visible") refresh();
@@ -112,12 +122,20 @@
     window.addEventListener("gsgw-notifications-refresh", refresh);
 
     return () => {
+      mounted = false;
+      panelRequestId++;
       window.clearInterval(poll);
       window.removeEventListener("focus", refresh);
       document.removeEventListener("visibilitychange", handleVisibility);
       window.removeEventListener("storage", handleStorage);
       window.removeEventListener("gsgw-notifications-refresh", refresh);
     };
+  });
+
+  afterNavigate(() => {
+    if (!mounted || lastPathname === page.url.pathname) return;
+    lastPathname = page.url.pathname;
+    void refreshNotifications();
   });
 
   function notificationStateKey(userId: number) {
@@ -165,37 +183,43 @@
   }
 
   function refreshAnnouncementUnread() {
-    const lastSeen = localStorage.getItem(ANNOUNCEMENT_SEEN_KEY);
+    let lastSeen: string | null = null;
+    try { lastSeen = localStorage.getItem(ANNOUNCEMENT_SEEN_KEY); } catch {}
     hasAnnouncementUnread = Boolean(latestAnnouncementId && latestAnnouncementId !== lastSeen);
   }
 
   async function loadMe() {
     try {
       const res = await api.getMe();
+      if (!mounted) return;
+      if (me?.id !== res.user?.id) notificationItems = [];
       me = res.user;
       loadNotificationState(me?.id ?? null);
     } catch {
+      if (!mounted) return;
       me = null;
+      notificationItems = [];
       loadNotificationState(null);
     } finally {
-      meReady = true;
+      if (mounted) meReady = true;
     }
   }
 
-  async function initializeNotifications() {
-    await loadMe();
-    if (me) await loadNotifications();
+  function refreshNotifications(force = false): Promise<boolean> {
+    if (refreshPromise) return refreshPromise;
+    if (!mounted || document.hidden || (!force && Date.now() - lastRefresh < 1000)) return Promise.resolve(false);
+    lastRefresh = Date.now();
+    const request = (async () => {
+      await loadMe();
+      if (!mounted || !me) return false;
+      return await loadNotifications();
+    })();
+    refreshPromise = request;
+    void request.finally(() => {
+      if (refreshPromise === request) refreshPromise = null;
+    });
+    return request;
   }
-
-  async function refreshNotifications() {
-    await loadMe();
-    if (me) await loadNotifications();
-  }
-
-  $effect(() => {
-    void page.url.pathname;
-    if (meReady) void refreshNotifications();
-  });
 
   function notificationChapterInfo(chapter: string) {
     const segments = chapter.split("/").filter(Boolean);
@@ -279,9 +303,11 @@
 
     notificationsLoading = true;
     notificationsError = "";
+    const userId = me.id;
     const request = (async () => {
       try {
         const result = await api.getNotifications();
+        if (!mounted || me?.id !== userId) return false;
         notificationItems = result.notifications.map(mapNotification);
         return true;
       } catch (e) {
@@ -298,30 +324,37 @@
     return request;
   }
 
-  async function showDialog(dialog: HTMLDialogElement | null) {
-    if (!dialog) return;
-    await tick();
-    if (!dialog.isConnected || dialog.open) return;
+  function showDialog(dialog: HTMLDialogElement | null): boolean {
+    dialogError = "";
+    if (dialog?.open) return true;
     try {
+      if (!dialog?.isConnected) throw new Error("Dialog is not connected");
       dialog.showModal();
-    } catch {}
+      return true;
+    } catch (error) {
+      console.error("Unable to open notifications dialog", error);
+      dialogError = "Couldn’t open this panel. Please try again.";
+      return false;
+    }
   }
 
-  async function openNotifications(nextMode: Mode = "notifications") {
+  function openNotifications(nextMode: Mode = "notifications") {
     if (canToggle) {
       mode = storedMode() ?? nextMode;
       persistMode(mode);
     } else {
       mode = "notifications";
     }
-    if (!meReady) await loadMe();
-    const loading = loadNotifications();
-    await showDialog(notificationsModal);
-    if (mode === "notifications") {
-      if (await loading) markSeen();
-    } else {
-      markSeen();
-    }
+    // Keep showModal in the click handler, before account or network awaits.
+    if (showDialog(notificationsModal)) refreshPanel();
+  }
+
+  function refreshPanel() {
+    const requestId = ++panelRequestId;
+    if (mode === "announcements") markSeen();
+    void refreshNotifications(true).then((loaded) => {
+      if (loaded && mounted && requestId === panelRequestId && notificationsModal?.open && mode === "notifications") markSeen();
+    });
   }
 
   function markSeen() {
@@ -331,20 +364,15 @@
       notificationState = { ...notificationState, readIds: [...readIds] };
       saveNotificationState();
     } else {
-      if (latestAnnouncementId) localStorage.setItem(ANNOUNCEMENT_SEEN_KEY, latestAnnouncementId);
+      try { if (latestAnnouncementId) localStorage.setItem(ANNOUNCEMENT_SEEN_KEY, latestAnnouncementId); } catch {}
       hasAnnouncementUnread = false;
     }
   }
 
-  async function switchMode(nextMode: Mode) {
+  function switchMode(nextMode: Mode) {
     mode = nextMode;
     persistMode(mode);
-    if (mode === "notifications") {
-      if (!meReady) await loadMe();
-      if (await loadNotifications()) markSeen();
-    } else {
-      markSeen();
-    }
+    refreshPanel();
   }
 
   function toggleAnnouncement(index: number) {
@@ -536,6 +564,10 @@
   </button>
 {/if}
 
+{#if dialogError}
+  <p role="alert" class="mt-2 text-xs text-error">{dialogError}</p>
+{/if}
+
 <dialog bind:this={notificationsModal} class="modal {isHome ? 'backdrop:!bg-black/60 backdrop:!backdrop-blur-sm' : ''} modal-bottom sm:modal-middle">
   <div class="modal-box {variant === 'reader' ? 'not-prose' : ''} text-left normal-case tracking-normal font-normal {isHome ? 'text-white bg-[#0d0d0d]/95 border-[#fb8462]/15' : 'text-base-content bg-base-100 border-base-content/10'} border p-0 rounded-2xl shadow-2xl overflow-hidden max-h-[85dvh] flex flex-col" style={isHome ? homeThemeStyle : undefined}>
     <div class="relative shrink-0 border-b {isHome ? 'border-white/5' : 'border-base-content/10 bg-base-100/95 backdrop-blur'}">
@@ -591,7 +623,7 @@
 
     <div class="p-4 sm:p-6 overflow-y-auto">
       <div class="space-y-3" hidden={mode !== "notifications"}>
-        {#if notificationsLoading && notifications.length === 0}
+        {#if (!meReady || notificationsLoading) && notifications.length === 0}
           <div class="py-10 text-center">
             <span class="loading loading-spinner loading-sm text-primary"></span>
             <p class="mt-3 text-xs text-base-content/45">Loading notifications…</p>
