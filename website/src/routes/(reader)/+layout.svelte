@@ -11,7 +11,6 @@
   // Components
   import Navbar from "$lib/reader/Navbar.svelte";
   import CommentsSection from "$lib/reader/CommentsSection.svelte";
-  import Notifications from "$lib/reader/Notifications.svelte";
 
   // Data
   import { readerState } from "$lib/reader.svelte";
@@ -469,12 +468,9 @@
   {/if}
 
   <div id="comments" class="mx-auto mt-8 mb-0 sm:mb-8 space-y-4 max-w-4xl transition-transform duration-300 ease-out ref-shift" style="transform: translateX({readerState.refPanelOpen ? '-72px' : '0px'})">
-    <div class="overflow-hidden rounded-2xl border-0 border-base-content/10 bg-base-200 shadow-none sm:border sm:shadow-xl sm:shadow-base-content/5">
-      <Notifications variant="reader" />
-      {#key page.url.pathname}
-        <CommentsSection chapter={bookSlug === "gsgw" ? `read/${bookSlug}/${currentChapter}` : `read/${bookSlug}/${currentTL}/${currentChapter}`} />
-      {/key}
-    </div>
+    {#key page.url.pathname}
+      <CommentsSection chapter={bookSlug === "gsgw" ? `read/${bookSlug}/${currentChapter}` : `read/${bookSlug}/${currentTL}/${currentChapter}`} />
+    {/key}
 
     <details class="group rounded-2xl border-0 sm:border border-base-content/10 bg-base-200 shadow-none sm:shadow-xl sm:shadow-base-content/5 overflow-hidden">
       <summary class="flex items-center gap-2 px-4 sm:px-8 py-4 cursor-pointer list-none select-none">

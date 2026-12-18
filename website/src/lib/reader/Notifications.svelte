@@ -1,5 +1,5 @@
 ﻿<script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
   import Icon from "@iconify/svelte";
   import { page } from "$app/state";
   import Avatar from "./Avatar.svelte";
@@ -17,11 +17,16 @@
     variant = "reader",
     initialMode = "notifications",
     announcements = [],
+    compact = false,
   }: {
     variant?: Variant;
     initialMode?: Mode;
     announcements?: Announcement[];
+    compact?: boolean;
   } = $props();
+
+  const isHome = $derived(variant === "home");
+  const homeThemeStyle = "--color-base-100: #0d0d0d; --color-base-200: #1a1a1a; --color-base-300: #262626; --color-base-content: #ffffff; --color-primary: #fb8462; --color-primary-content: #0d0d0d;";
 
   type NotificationItem = {
     id: string;
@@ -65,9 +70,10 @@
     notificationItems
       .filter((notification) => !notificationState.dismissedIds.includes(notification.id))
   );
-  const hasUnread = $derived(
-    notifications.some((notification) => !notificationState.readIds.includes(notification.id)),
+  const unreadCount = $derived(
+    notifications.filter((notification) => !notificationState.readIds.includes(notification.id)).length
   );
+  const hasUnread = $derived(unreadCount > 0);
   const hasReadNotifications = $derived(
     notifications.some((notification) => notificationState.readIds.includes(notification.id)),
   );
@@ -273,9 +279,19 @@
     return request;
   }
 
+  async function showDialog(dialog: HTMLDialogElement | null) {
+    if (!dialog) return;
+    await tick();
+    if (!dialog.isConnected || dialog.open) return;
+    try {
+      dialog.showModal();
+    } catch {}
+  }
+
   async function openNotifications(nextMode: Mode = "notifications") {
     mode = canToggle ? nextMode : "notifications";
-    notificationsModal?.showModal();
+    if (!meReady) await loadMe();
+    await showDialog(notificationsModal);
     if (mode === "notifications") {
       if (await loadNotifications()) markSeen();
     } else {
@@ -334,7 +350,7 @@
   }
 
   function openSubscribe() {
-    subscribeModal?.showModal();
+    void showDialog(subscribeModal);
   }
 
   function togglePref(key: "discord" | "email") {
@@ -373,20 +389,78 @@
       {#if lineIndex > 0}<br />{/if}
       {@const isSubtext = line.startsWith("-# ")}
       {@const readerHeading = line.match(/^#\*\s*(.*?)\s*\*#$/)}
-      <span class={readerHeading ? "whitespace-pre-wrap block text-base font-bold text-warning my-1" : isSubtext ? "whitespace-pre-wrap text-[10px] text-white/60" : "whitespace-pre-wrap"}>
-        {#each discordInlineParts(readerHeading ? readerHeading[1] : isSubtext ? line.slice(3) : line) as part}
-          {#if part.type === "releaseRole"}<span class="inline-flex items-center rounded px-1.5 py-0.5 font-semibold bg-warning/20 text-warning ring-1 ring-inset ring-warning/30">{part.text}</span>
-          {:else if part.type === "bold"}<strong class="font-bold text-white/90">{part.text}</strong>
-          {:else if part.type === "italic"}<em>{part.text}</em>
-          {:else if part.type === "underline"}<u>{part.text}</u>
-          {:else if part.type === "strike"}<s>{part.text}</s>
-          {:else if part.type === "code"}<code class="rounded bg-black/30 px-1 py-0.5 font-mono text-[0.9em]">{part.text}</code>
-          {:else if part.type === "link"}<a href={part.url} target="_blank" rel="noopener noreferrer" class="text-[#E68C78] hover:underline">{part.text}</a>
-          {:else}{part.text}{/if}
-        {/each}
-      </span>
+        <span class={readerHeading ? "whitespace-pre-wrap block text-base font-bold text-primary my-1" : isSubtext ? "whitespace-pre-wrap text-[10px] text-base-content/60" : "whitespace-pre-wrap"}>
+          {#each discordInlineParts(readerHeading ? readerHeading[1] : isSubtext ? line.slice(3) : line) as part}
+            {#if part.type === "releaseRole"}<span class="inline-flex items-center rounded px-1.5 py-0.5 font-semibold bg-primary/10 text-primary ring-1 ring-inset ring-primary/20">{part.text}</span>
+            {:else if part.type === "bold"}<strong class="font-bold text-base-content/90">{part.text}</strong>
+            {:else if part.type === "italic"}<em>{part.text}</em>
+            {:else if part.type === "underline"}<u>{part.text}</u>
+            {:else if part.type === "strike"}<s>{part.text}</s>
+            {:else if part.type === "code"}<code class="rounded bg-base-300/40 px-1 py-0.5 font-mono text-[0.9em]">{part.text}</code>
+            {:else if part.type === "link"}<a href={part.url} target="_blank" rel="noopener noreferrer" class="text-primary hover:underline">{part.text}</a>
+            {:else}{part.text}{/if}
+          {/each}
+        </span>
     {/each}
   </span>
+{/snippet}
+
+{#snippet userChip()}
+  {#if me}
+    <div class="inline-flex items-center gap-2 rounded-full border border-base-content/10 bg-base-200/60 py-1 pl-1 pr-1.5">
+      <Avatar src={me.avatarUrl} alt="" class="ring-1 ring-base-content/10" size={1.5} loading="eager" onbroken={handleMeAvatarBroken} />
+      <span class="max-w-[10rem] truncate text-xs font-semibold leading-none text-base-content/90">{me.displayName}</span>
+      <button
+        type="button"
+        class="flex size-6 shrink-0 items-center justify-center rounded-full text-base-content/40 transition-colors hover:bg-error/10 hover:text-error"
+        title="Sign out"
+        aria-label="Sign out"
+        onclick={() => (window.location.href = api.logoutUrl(returnTo))}
+      >
+        <Icon icon="lucide:log-out" class="size-3.5" />
+      </button>
+    </div>
+  {:else if isHome && meReady}
+    <div class="flex flex-wrap items-center gap-1.5">
+      <span class="mr-1 text-[11px] text-white/45">Sign in:</span>
+      <button type="button" class="inline-flex items-center gap-1.5 rounded-full border border-[#5865F2]/30 bg-[#5865F2]/10 py-1 pl-1.5 pr-2.5 text-xs font-semibold text-[#5865F2] transition-colors hover:bg-[#5865F2]/20" onclick={() => (window.location.href = api.loginUrl(returnTo))}>
+        <Icon icon="mdi:discord" class="size-3.5" />
+        Discord
+      </button>
+      <button type="button" class="inline-flex items-center gap-1.5 rounded-full border border-base-content/20 bg-base-content/5 py-1 pl-1.5 pr-2.5 text-xs font-semibold text-base-content/80 transition-colors hover:bg-base-content/10" onclick={() => (window.location.href = api.githubLoginUrl(returnTo))}>
+        <Icon icon="mdi:github" class="size-3.5" />
+        GitHub
+      </button>
+    </div>
+  {:else if isHome}
+    <div class="h-8 w-36 animate-pulse rounded-full bg-white/5"></div>
+  {/if}
+{/snippet}
+
+{#snippet headerControls()}
+  <div class="flex items-center gap-2 shrink-0 {isHome ? '' : 'ml-auto'}">
+    {#if mode === "notifications" && isSubscribed}
+      <button type="button" onclick={unsubscribe} class="btn btn-ghost btn-xs rounded-full text-base-content/55 hover:text-error">Unsubscribe</button>
+    {/if}
+    {#if mode === "notifications"}
+      <button
+        type="button"
+        onclick={openSubscribe}
+        disabled
+        aria-label="Subscriptions are currently unavailable"
+        title="Subscriptions are currently unavailable"
+        class="btn btn-xs cursor-not-allowed rounded-full border border-base-content/10 bg-base-content/5 text-base-content/35 opacity-50"
+      >
+        <Icon icon={isSubscribed ? "lucide:settings-2" : "lucide:bell-plus"} class="size-3.5" />
+        <span class="line-through">{isSubscribed ? "Manage" : "Subscribe"}</span>
+      </button>
+    {/if}
+    <form method="dialog">
+      <button class="btn btn-ghost btn-xs btn-circle {isHome ? 'text-white/50 hover:text-white' : 'text-base-content/50 hover:text-primary'}" aria-label="Close">
+        <Icon icon="mdi:close" class="size-4" />
+      </button>
+    </form>
+  </div>
 {/snippet}
 
 {#if variant === "home"}
@@ -398,6 +472,23 @@
       {/if}
     </button>
   </div>
+{:else if compact}
+  <button
+    type="button"
+    onclick={() => openNotifications("notifications")}
+    class="relative flex size-7 shrink-0 items-center justify-center rounded-lg text-base-content/30 transition-colors hover:bg-base-content/5 hover:text-warning"
+    aria-label={hasUnread ? `Open notifications, ${unreadCount} unread` : "Open notifications"}
+    title="Notifications"
+  >
+    <Icon icon="mdi:bell-outline" class="size-4" />
+    <span class="pointer-events-none absolute top-0 right-0 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-primary px-0.5 text-[8px] font-bold leading-none text-primary-content opacity-80 shadow-sm ring-1 ring-base-200">
+      {#if hasUnread}
+        {unreadCount > 9 ? "9+" : unreadCount}
+      {:else}
+        <span class="size-1 rounded-full bg-primary-content"></span>
+      {/if}
+    </span>
+  </button>
 {:else}
   <button
     type="button"
@@ -420,139 +511,99 @@
   </button>
 {/if}
 
-<dialog use:portal bind:this={notificationsModal} class="modal backdrop:!bg-black/60 backdrop:!backdrop-blur-sm modal-bottom sm:modal-middle">
-  <div class="modal-box {variant === 'reader' ? 'not-prose' : ''} text-left normal-case tracking-normal font-normal text-white max-w-lg bg-[#0d0d0d]/95 border border-warning/15 p-0 rounded-2xl shadow-2xl max-h-[85dvh] flex flex-col">
-    <div class="p-5 sm:p-6 border-b border-white/5 shrink-0 space-y-4">
-      <div class="flex items-start justify-between gap-3">
-        <div class="min-w-0 flex-1">
-          {#if me}
-            <div class="inline-flex items-center gap-2 rounded-full border border-base-content/10 bg-base-100/70 py-1 pl-1 pr-1.5">
-              <Avatar src={me.avatarUrl} alt="" class="ring-1 ring-base-content/10" size={1.5} loading="eager" onbroken={handleMeAvatarBroken} />
-              <span class="max-w-[10rem] truncate text-xs font-semibold leading-none text-base-content/90">{me.displayName}</span>
-              <button
-                type="button"
-                class="flex size-6 shrink-0 items-center justify-center rounded-full text-base-content/40 transition-colors hover:bg-error/10 hover:text-error"
-                title="Sign out"
-                aria-label="Sign out"
-                onclick={() => (window.location.href = api.logoutUrl(returnTo))}
-              >
-                <Icon icon="lucide:log-out" class="size-3.5" />
-              </button>
-            </div>
-          {:else if meReady}
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span class="mr-1 text-[11px] text-white/45">Sign in:</span>
-              <button type="button" class="inline-flex items-center gap-1.5 rounded-full border border-[#5865F2]/30 bg-[#5865F2]/10 py-1 pl-1.5 pr-2.5 text-xs font-semibold text-[#5865F2] transition-colors hover:bg-[#5865F2]/20" onclick={() => (window.location.href = api.loginUrl(returnTo))}>
-                <Icon icon="mdi:discord" class="size-3.5" />
-                Discord
-              </button>
-              <button type="button" class="inline-flex items-center gap-1.5 rounded-full border border-base-content/20 bg-base-content/5 py-1 pl-1.5 pr-2.5 text-xs font-semibold text-base-content/80 transition-colors hover:bg-base-content/10" onclick={() => (window.location.href = api.githubLoginUrl(returnTo))}>
-                <Icon icon="mdi:github" class="size-3.5" />
-                GitHub
-              </button>
-            </div>
-          {:else}
-            <div class="h-8 w-36 animate-pulse rounded-full bg-white/5"></div>
-          {/if}
-        </div>
+<dialog bind:this={notificationsModal} class="modal {isHome ? 'backdrop:!bg-black/60 backdrop:!backdrop-blur-sm' : ''} modal-bottom sm:modal-middle">
+  <div class="modal-box {variant === 'reader' ? 'not-prose' : ''} text-left normal-case tracking-normal font-normal {isHome ? 'text-white bg-[#0d0d0d]/95 border-[#fb8462]/15' : 'text-base-content bg-base-100 border-base-content/10'} border p-0 rounded-2xl shadow-2xl overflow-hidden max-h-[85dvh] flex flex-col" style={isHome ? homeThemeStyle : undefined}>
+    <div class="relative shrink-0 border-b {isHome ? 'border-white/5' : 'border-base-content/10 bg-base-100/95 backdrop-blur'}">
+      {#if !isHome}<div class="pointer-events-none absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-secondary/5"></div>{/if}
+      <div class="relative space-y-4 p-5 sm:p-6">
+        {#if isHome}
+          <div class="flex items-start justify-between gap-3">
+            {@render userChip()}
+            {@render headerControls()}
+          </div>
+        {:else if me}
+          {@render userChip()}
+        {/if}
 
-        <div class="flex items-center gap-2 shrink-0">
-          {#if mode === "notifications" && isSubscribed}
-            <button type="button" onclick={unsubscribe} class="btn btn-ghost btn-xs rounded-full text-white/55 hover:text-error">Unsubscribe</button>
-          {/if}
-          {#if mode === "notifications"}
+        <div class="flex items-center gap-2 flex-wrap">
+          <Icon icon="mdi:bell-outline" class="size-5 text-primary shrink-0" />
+          {#if canToggle}
             <button
               type="button"
-              onclick={openSubscribe}
-              disabled
-              aria-label="Subscriptions are currently unavailable"
-              title="Subscriptions are currently unavailable"
-              class="btn btn-xs cursor-not-allowed rounded-full border border-base-content/10 bg-base-content/5 text-base-content/35 opacity-50"
+              onclick={() => switchMode("notifications")}
+              class="text-lg font-bold transition-colors {mode === 'notifications' ? 'text-primary' : 'text-base-content/35 hover:text-base-content/60'} {hasUnread ? 'underline decoration-primary/40 underline-offset-4' : ''}"
             >
-              <Icon icon={isSubscribed ? "lucide:settings-2" : "lucide:bell-plus"} class="size-3.5" />
-              <span class="line-through">{isSubscribed ? "Manage" : "Subscribe"}</span>
+              Notifications
             </button>
+            <span class="text-lg font-bold text-base-content/20">/</span>
+            <button
+              type="button"
+              onclick={() => switchMode("announcements")}
+              class="text-lg font-bold transition-colors {mode === 'announcements' ? 'text-primary' : 'text-base-content/35 hover:text-base-content/60'} {hasAnnouncementUnread ? 'underline decoration-primary/40 underline-offset-4' : ''}"
+            >
+              Announcements
+            </button>
+          {:else}
+            <span class="text-lg font-bold text-primary">Notifications</span>
           {/if}
-          <form method="dialog">
-            <button class="btn btn-ghost btn-xs btn-circle text-white/50 hover:text-white" aria-label="Close">
-              <Icon icon="mdi:close" class="size-4" />
-            </button>
-          </form>
+          {#if mode === "notifications" && notifications.length > 0}
+            <span class="rounded-full bg-base-200/60 px-2 py-0.5 font-mono text-[10px] font-bold tabular-nums text-base-content/60">{notifications.length}</span>
+          {/if}
+          {#if mode === "notifications" && hasReadNotifications}
+            <button type="button" onclick={clearAll} class="text-[11px] font-medium text-base-content/40 transition-colors hover:text-error">Clear all</button>
+          {/if}
+
+          {#if !isHome}
+            {@render headerControls()}
+          {/if}
         </div>
-      </div>
 
-      <div class="flex items-center gap-2 flex-wrap">
-        <Icon icon="mdi:bell-outline" class="size-5 text-warning shrink-0" />
-        {#if canToggle}
-          <button
-            type="button"
-            onclick={() => switchMode("notifications")}
-            class="text-lg font-bold transition-colors {mode === 'notifications' ? 'text-warning' : 'text-white/35 hover:text-white/60'} {hasUnread ? 'underline decoration-warning/40 underline-offset-4' : ''}"
-          >
-            Notifications
-          </button>
-          <span class="text-lg font-bold text-white/20">/</span>
-          <button
-            type="button"
-            onclick={() => switchMode("announcements")}
-            class="text-lg font-bold transition-colors {mode === 'announcements' ? 'text-warning' : 'text-white/35 hover:text-white/60'} {hasAnnouncementUnread ? 'underline decoration-warning/40 underline-offset-4' : ''}"
-          >
-            Announcements
-          </button>
-        {:else}
-          <span class="text-lg font-bold text-warning">Notifications</span>
-        {/if}
-        {#if mode === "notifications" && notifications.length > 0}
-          <span class="rounded-full bg-white/5 px-2 py-0.5 font-mono text-[10px] font-bold tabular-nums text-white/45">{notifications.length}</span>
-        {/if}
-        {#if mode === "notifications" && hasReadNotifications}
-          <button type="button" onclick={clearAll} class="ml-auto text-[11px] font-medium text-white/40 transition-colors hover:text-error">Clear all</button>
+        {#if isHome}
+          <p class="text-xs text-white/45 m-0">{mode === "notifications" ? "When someone replies to your comments, it shows up here." : "Recent site and release announcements."}</p>
         {/if}
       </div>
-
-      <p class="text-xs text-white/45 m-0">{mode === "notifications" ? "When someone replies to your comments, it shows up here." : "Recent site and release announcements."}</p>
     </div>
 
     <div class="p-4 sm:p-6 space-y-3 overflow-y-auto">
       {#if mode === "notifications"}
         {#if notificationsLoading && notifications.length === 0}
           <div class="py-10 text-center">
-            <span class="loading loading-spinner loading-sm text-warning"></span>
-            <p class="mt-3 text-xs text-white/45">Loading notifications…</p>
+            <span class="loading loading-spinner loading-sm text-primary"></span>
+            <p class="mt-3 text-xs text-base-content/45">Loading notifications…</p>
           </div>
         {:else if notificationsError && notifications.length === 0}
           <div class="py-8 text-center">
-            <p class="text-sm font-medium text-white/70">Couldn’t load notifications</p>
-            <button type="button" onclick={loadNotifications} class="mt-2 text-xs font-semibold text-warning hover:text-warning/80">Try again</button>
+            <p class="text-sm font-medium text-base-content/70">Couldn’t load notifications</p>
+            <button type="button" onclick={loadNotifications} class="mt-2 text-xs font-semibold text-primary hover:text-primary/80">Try again</button>
           </div>
         {:else if notifications.length === 0}
           <div class="py-10 text-center">
-            <div class="mx-auto mb-3 flex size-12 items-center justify-center rounded-2xl bg-white/[0.03] text-white/20">
+            <div class="mx-auto mb-3 flex size-12 items-center justify-center rounded-2xl bg-base-200/60 text-base-content/25">
               <Icon icon="lucide:bell-off" class="size-6" />
             </div>
-            <p class="text-sm font-medium text-white/70">{me ? "No visible notifications" : "Sign in to see notifications"}</p>
-            <p class="mt-1 text-xs text-white/40">{me ? "Replies to your comments will appear here." : "Replies to your comments will appear here after you sign in."}</p>
+            <p class="text-sm font-medium text-base-content/70">{me ? "No visible notifications" : "Sign in to see notifications"}</p>
+            <p class="mt-1 text-xs text-base-content/40">{me ? "Replies to your comments will appear here." : "Replies to your comments will appear here after you sign in."}</p>
           </div>
         {:else}
           {#each notifications as n (n.id)}
-            <a href={n.chapterHref} onclick={() => notificationsModal?.close()} class="group block w-full text-left p-3 rounded-xl border border-white/5 bg-white/[0.02] hover:bg-white/[0.05] hover:border-warning/20 transition-colors">
+            <a href={n.chapterHref} onclick={() => notificationsModal?.close()} class="group block w-full text-left p-3 rounded-xl border border-base-content/10 bg-base-200/40 hover:bg-base-200/60 hover:border-primary/20 transition-colors">
               <div class="flex gap-3">
-                <Avatar src={n.avatarUrl} alt="" class="ring-1 ring-white/10 mt-0.5" size={2} />
+                <Avatar src={n.avatarUrl} alt="" class="ring-1 ring-base-content/10 mt-0.5" size={2} />
                 <div class="min-w-0 flex-1">
                   <div class="flex items-start justify-between gap-3">
-                    <p class="text-sm text-white/90 leading-snug">
-                      <span class="font-semibold text-white">{n.actor}</span>
-                      <span class="text-white/65"> replied to your comment</span>
+                    <p class="text-sm text-base-content/90 leading-snug">
+                      <span class="font-semibold text-base-content">{n.actor}</span>
+                      <span class="text-base-content/65"> replied to your comment</span>
                     </p>
-                    <span class="shrink-0 text-[10px] font-mono text-white/35">{n.createdAtLabel}</span>
+                    <span class="shrink-0 text-[10px] font-mono text-base-content/35">{n.createdAtLabel}</span>
                   </div>
-                  <p class="mt-1 text-[11px] font-medium text-warning/80">
-                    <span class="font-mono font-bold text-white/60">{n.bookLabel}</span>
-                    <span class="mx-1 text-white/20">·</span>
+                  <p class="mt-1 text-[11px] font-medium text-primary/80">
+                    <span class="font-mono font-bold text-base-content/60">{n.bookLabel}</span>
+                    <span class="mx-1 text-base-content/25">·</span>
                     <span>{n.chapterLabel}</span>
                   </p>
-                  <p class="mt-1.5 text-xs text-white/55 line-clamp-2">"{n.excerpt}"</p>
-                  <span class="mt-2 inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-warning/70 group-hover:text-warning transition-colors">
+                  <p class="mt-1.5 text-xs text-base-content/55 line-clamp-2">"{n.excerpt}"</p>
+                  <span class="mt-2 inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-primary/70 group-hover:text-primary transition-colors">
                     Open comment
                     <Icon icon="mdi:arrow-right" class="size-3.5 transition-transform group-hover:translate-x-0.5" />
                   </span>
@@ -566,16 +617,16 @@
         {/if}
       {:else}
         {#each announcements as a, i}
-          <article class="group w-full text-left flex flex-col gap-1 p-3 rounded-xl border border-white/5 bg-white/[0.02] hover:bg-white/[0.05] transition-colors">
+          <article class="group w-full text-left flex flex-col gap-1 p-3 rounded-xl border border-base-content/10 bg-base-200/40 hover:bg-base-200/60 transition-colors">
             <button type="button" onclick={() => toggleAnnouncement(i)} aria-expanded={expandedAnnouncement === i} class="w-full text-left flex flex-col gap-1">
               <span class="flex items-center justify-between gap-3 w-full">
-                <span class="text-sm font-semibold leading-tight text-white">
+                <span class="text-sm font-semibold leading-tight text-base-content">
                   {#if a.tags?.length}{a.tags.join(" • ")}&nbsp;&nbsp;&nbsp;{/if}[<time>{new Date(`${a.date}T00:00:00`).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })}</time>]
                 </span>
               </span>
-              <span class="block text-xs text-white/75">{@render discordText(a.short)}</span>
+              <span class="block text-xs text-base-content/75">{@render discordText(a.short)}</span>
               {#if a.long && a.long !== a.short}
-                <span class="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-[#b91c1c] mt-0.5">
+                <span class="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-primary mt-0.5">
                   <Icon icon="mdi:chevron-down" class="size-3.5 transition-transform duration-300 {expandedAnnouncement === i ? 'rotate-180' : ''}" />
                   {expandedAnnouncement === i ? 'Show less' : 'Read more'}
                 </span>
@@ -583,13 +634,13 @@
             </button>
             {#if expandedAnnouncement === i}
               {#if a.long}
-                <div class="text-xs text-white/75 border-t border-white/5 pt-2 mt-1">{@render discordText(a.long)}</div>
+                <div class="text-xs text-base-content/75 border-t border-base-content/10 pt-2 mt-1">{@render discordText(a.long)}</div>
               {/if}
               {#if a.author || a.discordUrl}
-                <div class="flex items-center justify-between gap-3 w-full border-t border-white/5 pt-2 mt-1">
-                  {#if a.author}<span class="text-[10px] text-white/60">Posted by {a.author}</span>{:else}<span></span>{/if}
+                <div class="flex items-center justify-between gap-3 w-full border-t border-base-content/10 pt-2 mt-1">
+                  {#if a.author}<span class="text-[10px] text-base-content/60">Posted by {a.author}</span>{:else}<span></span>{/if}
                   {#if a.discordUrl}
-                    <a href={a.discordUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[10px] font-semibold text-[#E68C78] hover:text-[#E68C78]">
+                    <a href={a.discordUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[10px] font-semibold text-primary hover:text-primary/80">
                       View on Discord
                       <Icon icon="mdi:open-in-new" class="size-3" />
                     </a>
@@ -599,20 +650,20 @@
               {#if a.embeds?.length}
                 <div class="flex flex-col gap-2 w-full mt-1">
                   {#each a.embeds as embed}
-                    <div class="overflow-hidden rounded-lg border border-white/10 bg-black/20">
+                    <div class="overflow-hidden rounded-lg border border-base-content/10 bg-base-300/30">
                       {#if embed.image}<img src={embed.image} alt="" class="w-full max-h-72 object-cover" loading="lazy" />{/if}
                       <div class="flex gap-3 p-3">
                         <div class="min-w-0 flex-1">
                           {#if embed.title}
-                            {#if embed.url}<a href={embed.url} target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-[#E68C78] hover:underline">{embed.title}</a>
-                            {:else}<p class="text-xs font-semibold text-white m-0">{embed.title}</p>{/if}
+                            {#if embed.url}<a href={embed.url} target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-primary hover:underline">{embed.title}</a>
+                            {:else}<p class="text-xs font-semibold text-base-content m-0">{embed.title}</p>{/if}
                           {/if}
-                          {#if embed.description}<p class="text-[11px] text-white/75 whitespace-pre-wrap mt-1 line-clamp-4 m-0">{embed.description}</p>{/if}
+                          {#if embed.description}<p class="text-[11px] text-base-content/75 whitespace-pre-wrap mt-1 line-clamp-4 m-0">{embed.description}</p>{/if}
                           {#if embed.url && !embed.title}
-                            <a href={embed.url} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[10px] font-semibold text-[#E68C78] hover:text-[#E68C78] mt-1">Open link <Icon icon="mdi:open-in-new" class="size-3" /></a>
+                            <a href={embed.url} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[10px] font-semibold text-primary hover:text-primary/80 mt-1">Open link <Icon icon="mdi:open-in-new" class="size-3" /></a>
                           {/if}
                         </div>
-                        {#if embed.thumbnail}<img src={embed.thumbnail} alt="" class="size-16 shrink-0 rounded-md object-cover bg-black/20" loading="lazy" />{/if}
+                        {#if embed.thumbnail}<img src={embed.thumbnail} alt="" class="size-16 shrink-0 rounded-md object-cover bg-base-300/30" loading="lazy" />{/if}
                       </div>
                     </div>
                   {/each}
@@ -622,11 +673,11 @@
                 <div class="flex flex-col gap-2 w-full mt-1">
                   {#each a.attachments as attachment}
                     {#if attachment.contentType?.startsWith("image/")}
-                      <a href={attachment.url} target="_blank" rel="noopener noreferrer" class="block overflow-hidden rounded-lg border border-white/5">
-                        <img src={attachment.url} alt={attachment.filename || "Announcement attachment"} class="w-full max-h-72 object-contain bg-black/20" loading="lazy" />
+                      <a href={attachment.url} target="_blank" rel="noopener noreferrer" class="block overflow-hidden rounded-lg border border-base-content/10">
+                        <img src={attachment.url} alt={attachment.filename || "Announcement attachment"} class="w-full max-h-72 object-contain bg-base-300/30" loading="lazy" />
                       </a>
                     {:else}
-                      <a href={attachment.url} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[10px] text-[#E68C78] hover:text-[#E68C78]">
+                      <a href={attachment.url} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[10px] text-primary hover:text-primary/80">
                         <Icon icon="mdi:paperclip" class="size-3" />{attachment.filename || "Attachment"}
                       </a>
                     {/if}
@@ -636,7 +687,7 @@
             {/if}
           </article>
         {:else}
-          <p class="text-xs text-center text-white/60 py-4">No announcements right now.</p>
+          <p class="text-xs text-center text-base-content/60 py-4">No announcements right now.</p>
         {/each}
       {/if}
     </div>
@@ -644,21 +695,24 @@
   <form method="dialog" class="modal-backdrop"><button>close</button></form>
 </dialog>
 
-<dialog use:portal bind:this={subscribeModal} class="modal backdrop:!bg-black/60 backdrop:!backdrop-blur-sm modal-bottom sm:modal-middle">
-  <div class="modal-box not-prose text-white max-w-md bg-[#0d0d0d]/95 border border-warning/15 p-0 rounded-2xl shadow-2xl">
-    <div class="p-5 border-b border-white/5 flex items-center justify-between gap-3">
-      <div>
-        <span class="text-base font-bold text-warning flex items-center gap-2">
-          <Icon icon="lucide:bell-plus" class="size-4" />
-          Reply notification preferences
-        </span>
-        <p class="mt-1 text-xs text-white/45 m-0">Choose where to receive updates when someone replies to your comment.</p>
+<dialog use:portal bind:this={subscribeModal} class="modal {isHome ? 'backdrop:!bg-black/60 backdrop:!backdrop-blur-sm' : ''} modal-bottom sm:modal-middle">
+  <div class="modal-box not-prose {isHome ? 'text-white bg-[#0d0d0d]/95 border-[#fb8462]/15' : 'text-base-content bg-base-100 border-base-content/10'} border max-w-md p-0 rounded-2xl shadow-2xl overflow-hidden" style={isHome ? homeThemeStyle : undefined}>
+    <div class="relative border-b {isHome ? 'border-white/5' : 'border-base-content/10 bg-base-100/95 backdrop-blur'}">
+      {#if !isHome}<div class="pointer-events-none absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-secondary/5"></div>{/if}
+      <div class="relative p-5 flex items-center justify-between gap-3">
+        <div>
+          <span class="text-base font-bold text-primary flex items-center gap-2">
+            <Icon icon="lucide:bell-plus" class="size-4" />
+            Reply notification preferences
+          </span>
+          <p class="mt-1 text-xs text-base-content/45 m-0">Choose where to receive updates when someone replies to your comment.</p>
+        </div>
+        <form method="dialog">
+          <button class="btn btn-ghost btn-xs btn-circle {isHome ? 'text-white/50 hover:text-white' : 'text-base-content/50 hover:text-primary'}" aria-label="Close">
+            <Icon icon="mdi:close" class="size-4" />
+          </button>
+        </form>
       </div>
-      <form method="dialog">
-        <button class="btn btn-ghost btn-xs btn-circle text-white/50 hover:text-white" aria-label="Close">
-          <Icon icon="mdi:close" class="size-4" />
-        </button>
-      </form>
     </div>
 
     <div class="p-5 space-y-3">
@@ -666,46 +720,46 @@
         <button
           type="button"
           onclick={() => togglePref("discord")}
-          class="text-left rounded-xl border p-4 transition-all {prefs.discord ? 'border-[#5865F2]/50 bg-[#5865F2]/10 shadow-[0_0_0_1px_rgba(88,101,242,0.25)]' : 'border-white/10 bg-white/[0.02] hover:bg-white/[0.04]'}"
+          class="text-left rounded-xl border p-4 transition-all {prefs.discord ? 'border-primary/40 bg-primary/10 ring-1 ring-primary/20' : 'border-base-content/10 bg-base-200/40 hover:bg-base-200/60'}"
         >
           <div class="flex items-start justify-between gap-3">
-            <div class="flex size-10 items-center justify-center rounded-xl bg-[#5865F2]/15 text-[#5865F2]">
+            <div class="flex size-10 items-center justify-center rounded-xl bg-primary/15 text-primary">
               <Icon icon="mdi:discord" class="size-5" />
             </div>
-            <span class="mt-1 inline-flex size-5 items-center justify-center rounded-full border {prefs.discord ? 'border-[#5865F2] bg-[#5865F2] text-white' : 'border-white/20 text-transparent'}">
+            <span class="mt-1 inline-flex size-5 items-center justify-center rounded-full border {prefs.discord ? 'border-primary bg-primary text-primary-content' : 'border-base-content/20 text-transparent'}">
               <Icon icon="mdi:check" class="size-3.5" />
             </span>
           </div>
-          <p class="mt-3 text-sm font-semibold text-white">Discord DM</p>
-          <p class="mt-1 text-xs leading-relaxed text-white/50">Receive a direct message when someone replies.</p>
+          <p class="mt-3 text-sm font-semibold text-base-content">Discord DM</p>
+          <p class="mt-1 text-xs leading-relaxed text-base-content/50">Receive a direct message when someone replies.</p>
         </button>
 
         <button
           type="button"
           onclick={() => togglePref("email")}
-          class="text-left rounded-xl border p-4 transition-all {prefs.email ? 'border-warning/50 bg-warning/10 shadow-[0_0_0_1px_rgba(255,224,102,0.2)]' : 'border-white/10 bg-white/[0.02] hover:bg-white/[0.04]'}"
+          class="text-left rounded-xl border p-4 transition-all {prefs.email ? 'border-primary/40 bg-primary/10 ring-1 ring-primary/20' : 'border-base-content/10 bg-base-200/40 hover:bg-base-200/60'}"
         >
           <div class="flex items-start justify-between gap-3">
-            <div class="flex size-10 items-center justify-center rounded-xl bg-warning/15 text-warning">
+            <div class="flex size-10 items-center justify-center rounded-xl bg-primary/15 text-primary">
               <Icon icon="lucide:mail" class="size-5" />
             </div>
-            <span class="mt-1 inline-flex size-5 items-center justify-center rounded-full border {prefs.email ? 'border-warning bg-warning text-black' : 'border-white/20 text-transparent'}">
+            <span class="mt-1 inline-flex size-5 items-center justify-center rounded-full border {prefs.email ? 'border-primary bg-primary text-primary-content' : 'border-base-content/20 text-transparent'}">
               <Icon icon="mdi:check" class="size-3.5" />
             </span>
           </div>
-          <p class="mt-3 text-sm font-semibold text-white">Email</p>
-          <p class="mt-1 text-xs leading-relaxed text-white/50">Receive an email when someone replies.</p>
+          <p class="mt-3 text-sm font-semibold text-base-content">Email</p>
+          <p class="mt-1 text-xs leading-relaxed text-base-content/50">Receive an email when someone replies.</p>
         </button>
       </div>
 
       {#if prefs.email}
         <label class="block">
-          <span class="mb-1.5 block text-xs font-medium text-white/60">Email address</span>
+          <span class="mb-1.5 block text-xs font-medium text-base-content/60">Email address</span>
           <input
             type="email"
             bind:value={prefs.emailAddress}
             autocomplete="email"
-            class="input input-sm w-full bg-black/20 border-white/10 text-white focus:border-warning/40 focus:outline-none"
+            class="input input-bordered input-sm w-full bg-base-200/60 text-base-content focus:input-primary"
           />
         </label>
       {/if}
@@ -714,9 +768,9 @@
 
     <div class="p-5 pt-0 flex items-center justify-end gap-2">
       <form method="dialog">
-        <button class="btn btn-ghost btn-sm text-white/60 hover:text-white">Cancel</button>
+        <button class="btn btn-ghost btn-sm text-base-content/60 hover:text-primary">Cancel</button>
       </form>
-      <button type="button" onclick={savePrefs} class="btn btn-sm border-warning/30 bg-warning/15 text-warning hover:bg-warning/25 hover:border-warning/40">
+      <button type="button" onclick={savePrefs} class="btn btn-sm border-primary/30 bg-primary/15 text-primary hover:bg-primary/25 hover:border-primary/40">
         Save preferences
       </button>
     </div>
