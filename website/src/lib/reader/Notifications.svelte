@@ -568,7 +568,7 @@
   <p role="alert" class="mt-2 text-xs text-error">{dialogError}</p>
 {/if}
 
-<dialog bind:this={notificationsModal} class="modal {isHome ? 'backdrop:!bg-black/60 backdrop:!backdrop-blur-sm' : ''} modal-bottom sm:modal-middle">
+<dialog bind:this={notificationsModal} class="notification-modal modal {isHome ? 'backdrop:!bg-black/60 backdrop:!backdrop-blur-sm' : ''} modal-bottom sm:modal-middle">
   <div class="modal-box {variant === 'reader' ? 'not-prose' : ''} text-left normal-case tracking-normal font-normal {isHome ? 'text-white bg-[#0d0d0d]/95 border-[#fb8462]/15' : 'text-base-content bg-base-100 border-base-content/10'} border p-0 rounded-2xl shadow-2xl overflow-hidden max-h-[85dvh] flex flex-col" style={isHome ? homeThemeStyle : undefined}>
     <div class="relative shrink-0 border-b {isHome ? 'border-white/5' : 'border-base-content/10 bg-base-100/95 backdrop-blur'}">
       {#if !isHome}<div class="pointer-events-none absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-secondary/5"></div>{/if}
@@ -836,3 +836,11 @@
   </div>
   <form method="dialog" class="modal-backdrop"><button>close</button></form>
 </dialog>
+
+<style>
+  /* Hide before the closed dialog falls into the transformed comments container. */
+  .notification-modal:not([open]) {
+    transition: none;
+    visibility: hidden;
+  }
+</style>
