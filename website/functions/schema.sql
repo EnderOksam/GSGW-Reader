@@ -39,20 +39,6 @@ CREATE TABLE IF NOT EXISTS notifications (
 CREATE INDEX IF NOT EXISTS idx_notifications_recipient_created
   ON notifications (recipient_user_id, created_at DESC, id DESC);
 
-CREATE TRIGGER IF NOT EXISTS comments_create_reply_notification
-AFTER INSERT ON comments
-WHEN NEW.parent_id IS NOT NULL
-  AND NEW.deleted = 0
-  AND NEW.is_legacy = 0
-BEGIN
-  INSERT OR IGNORE INTO notifications (recipient_user_id, reply_comment_id, created_at)
-  SELECT parent.user_id, NEW.id, NEW.created_at
-  FROM comments AS parent
-  WHERE parent.id = NEW.parent_id
-    AND parent.deleted = 0
-    AND parent.user_id <> NEW.user_id;
-END;
-
 CREATE TABLE IF NOT EXISTS reactions (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   comment_id INTEGER NOT NULL REFERENCES comments (id),

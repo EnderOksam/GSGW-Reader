@@ -1,0 +1,1 @@
+DROP TRIGGER IF EXISTS comments_create_reply_notification;

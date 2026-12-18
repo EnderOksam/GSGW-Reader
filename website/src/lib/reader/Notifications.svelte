@@ -42,6 +42,7 @@
 
   const PREFS_KEY = "gsgw-notification-prefs";
   const ANNOUNCEMENT_SEEN_KEY = "gsgw-last-announcement";
+  const MODE_KEY = "gsgw-notification-mode";
 
   type NotificationState = { readIds: string[]; dismissedIds: string[] };
   const emptyNotificationState: NotificationState = { readIds: [], dismissedIds: [] };
@@ -88,6 +89,8 @@
       const raw = localStorage.getItem(PREFS_KEY);
       if (raw) prefs = { ...prefs, ...JSON.parse(raw) };
     } catch {}
+    const savedMode = storedMode();
+    if (savedMode === "notifications" || (savedMode === "announcements" && canToggle)) mode = savedMode;
     refreshAnnouncementUnread();
     void initializeNotifications();
 
@@ -119,6 +122,22 @@
 
   function notificationStateKey(userId: number) {
     return `gsgw-notification-state:${userId}`;
+  }
+
+  function storedMode(): Mode | null {
+    try {
+      const value = localStorage.getItem(MODE_KEY);
+      return value === "notifications" || value === "announcements" ? value : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function persistMode(nextMode: Mode) {
+    if (!canToggle) return;
+    try {
+      localStorage.setItem(MODE_KEY, nextMode);
+    } catch {}
   }
 
   function loadNotificationState(userId: number | null) {
@@ -289,11 +308,17 @@
   }
 
   async function openNotifications(nextMode: Mode = "notifications") {
-    mode = canToggle ? nextMode : "notifications";
+    if (canToggle) {
+      mode = storedMode() ?? nextMode;
+      persistMode(mode);
+    } else {
+      mode = "notifications";
+    }
     if (!meReady) await loadMe();
+    const loading = loadNotifications();
     await showDialog(notificationsModal);
     if (mode === "notifications") {
-      if (await loadNotifications()) markSeen();
+      if (await loading) markSeen();
     } else {
       markSeen();
     }
@@ -313,7 +338,9 @@
 
   async function switchMode(nextMode: Mode) {
     mode = nextMode;
+    persistMode(mode);
     if (mode === "notifications") {
+      if (!meReady) await loadMe();
       if (await loadNotifications()) markSeen();
     } else {
       markSeen();
@@ -442,19 +469,17 @@
     {#if mode === "notifications" && isSubscribed}
       <button type="button" onclick={unsubscribe} class="btn btn-ghost btn-xs rounded-full text-base-content/55 hover:text-error">Unsubscribe</button>
     {/if}
-    {#if mode === "notifications"}
-      <button
-        type="button"
-        onclick={openSubscribe}
-        disabled
-        aria-label="Subscriptions are currently unavailable"
-        title="Subscriptions are currently unavailable"
-        class="btn btn-xs cursor-not-allowed rounded-full border border-base-content/10 bg-base-content/5 text-base-content/35 opacity-50"
-      >
-        <Icon icon={isSubscribed ? "lucide:settings-2" : "lucide:bell-plus"} class="size-3.5" />
-        <span class="line-through">{isSubscribed ? "Manage" : "Subscribe"}</span>
-      </button>
-    {/if}
+    <button
+      type="button"
+      onclick={openSubscribe}
+      disabled
+      aria-label="Subscriptions are currently unavailable"
+      title="Subscriptions are currently unavailable"
+      class="btn btn-xs cursor-not-allowed rounded-full border border-base-content/10 bg-base-content/5 text-base-content/35 opacity-50"
+    >
+      <Icon icon={isSubscribed ? "lucide:settings-2" : "lucide:bell-plus"} class="size-3.5" />
+      <span class="line-through">{isSubscribed ? "Manage" : "Subscribe"}</span>
+    </button>
     <form method="dialog">
       <button class="btn btn-ghost btn-xs btn-circle {isHome ? 'text-white/50 hover:text-white' : 'text-base-content/50 hover:text-primary'}" aria-label="Close">
         <Icon icon="mdi:close" class="size-4" />
@@ -564,8 +589,8 @@
       </div>
     </div>
 
-    <div class="p-4 sm:p-6 space-y-3 overflow-y-auto">
-      {#if mode === "notifications"}
+    <div class="p-4 sm:p-6 overflow-y-auto">
+      <div class="space-y-3" hidden={mode !== "notifications"}>
         {#if notificationsLoading && notifications.length === 0}
           <div class="py-10 text-center">
             <span class="loading loading-spinner loading-sm text-primary"></span>
@@ -615,7 +640,9 @@
         {#if notificationsError && notifications.length > 0}
           <p class="text-center text-xs text-error/80">Couldn’t refresh notifications.</p>
         {/if}
-      {:else}
+      </div>
+
+      <div class="space-y-3" hidden={mode !== "announcements"}>
         {#each announcements as a, i}
           <article class="group w-full text-left flex flex-col gap-1 p-3 rounded-xl border border-base-content/10 bg-base-200/40 hover:bg-base-200/60 transition-colors">
             <button type="button" onclick={() => toggleAnnouncement(i)} aria-expanded={expandedAnnouncement === i} class="w-full text-left flex flex-col gap-1">
@@ -689,7 +716,7 @@
         {:else}
           <p class="text-xs text-center text-base-content/60 py-4">No announcements right now.</p>
         {/each}
-      {/if}
+      </div>
     </div>
   </div>
   <form method="dialog" class="modal-backdrop"><button>close</button></form>
