@@ -2,12 +2,16 @@
   import { onMount, tick } from "svelte";
   import Icon from "@iconify/svelte";
   import { page } from "$app/state";
-  import { renderMarkdown } from "./markdown-lite";
+  import { escapeHtml, renderMarkdown } from "./markdown-lite";
   import Avatar from "./Avatar.svelte";
   import CommentComposer from "./CommentComposer.svelte";
   import * as api from "./comments-api";
   import type { Comment } from "./comments-api";
   import { ALLOWED_REACTIONS as EMOJIS } from "../../../functions/_lib/reactions";
+
+  interface CommentNode extends Comment {
+    children: CommentNode[];
+  }
 
   let {
     chapter,
@@ -16,10 +20,12 @@
     meReady = $bindable(false),
   }: { chapter: string; count?: number; me?: api.Me | null; meReady?: boolean } = $props();
 
+  const VISIBLE_REPLIES = 2;
+
   let comments = $state<Comment[]>([]);
   let chapterReactions = $state<api.Reaction[]>([]);
   let loadingCount = $state(true);
-  let loadingRoots = $state(false);
+  let loadingComments = $state(false);
   let loaded = $state(false);
   let error = $state("");
   let replyTo = $state<number | null>(null);
@@ -30,10 +36,11 @@
   let sort = $state<"new" | "old">("new");
   let authError = $state<string | null>(null);
   let highlightId = $state<number | null>(null);
-  let expandedThreads = $state<Record<number, boolean>>({});
-  let replyCounts = $state<Record<string, number>>({});
-  let loadingReplies = $state<Record<number, boolean>>({});
+  let collapsed = $state<Record<number, boolean>>({});
+  let expandedMore = $state<Record<number, boolean>>({});
   let counts = $state<api.CommentCounts>({ total: 0, roots: 0, replies: 0 });
+  let isMobile = $state(false);
+  const indentCap = $derived(isMobile ? 3 : 4);
 
   const returnTo = $derived(page.url.pathname);
 
@@ -48,16 +55,37 @@
     return diff !== 0 ? diff : a.id - b.id;
   }
 
-  const topLevel = $derived(
-    comments.filter((c) => !c.parentId).sort((a, b) => (sort === "old" ? byOldest(a, b) : byOldest(b, a)))
-  );
-
-  function repliesFor(id: number): Comment[] {
-    return comments.filter((c) => c.parentId === id).sort(byOldest);
+  function buildTree(list: Comment[]): CommentNode[] {
+    const nodes = new Map<number, CommentNode>();
+    for (const c of list) nodes.set(c.id, { ...c, children: [] });
+    const roots: CommentNode[] = [];
+    for (const c of [...list].sort(byOldest)) {
+      const node = nodes.get(c.id)!;
+      const parent = c.parentId != null ? nodes.get(c.parentId) : null;
+      if (parent) parent.children.push(node);
+      else roots.push(node);
+    }
+    return roots;
   }
 
-  function toggleThread(id: number) {
-    expandedThreads = { ...expandedThreads, [id]: !expandedThreads[id] };
+  const commentTree = $derived(buildTree(comments));
+  const topLevel = $derived(
+    [...commentTree].sort((a, b) => (sort === "old" ? byOldest(a, b) : byOldest(b, a))),
+  );
+
+  function visibleChildren(node: CommentNode): CommentNode[] {
+    return expandedMore[node.id] ? node.children : node.children.slice(0, VISIBLE_REPLIES);
+  }
+
+  function isCollapsed(node: CommentNode): boolean {
+    return collapsed[node.id] ?? node.children.length > VISIBLE_REPLIES;
+  }
+
+  function renderCommentBody(node: CommentNode, parent: CommentNode | null): string {
+    const html = renderMarkdown(node.body);
+    if (!parent) return html;
+    const mention = `<span class="cmt-mention">@${escapeHtml(parent.author.displayName)}</span> `;
+    return html.startsWith("<p>") ? `<p>${mention}${html.slice(3)}` : `${mention}${html}`;
   }
 
   function relTime(iso: string): string {
@@ -74,16 +102,32 @@
     return new Date(then).toLocaleDateString();
   }
 
+  function recalcCounts() {
+    let rootCount = 0;
+    let replyCount = 0;
+    for (const c of comments) {
+      if (c.parentId == null) rootCount++;
+      else replyCount++;
+    }
+    counts = { total: comments.length, roots: rootCount, replies: replyCount };
+    count = comments.length;
+  }
+
   function reset() {
     comments = [];
     chapterReactions = [];
-    replyCounts = {};
-    loadingReplies = {};
-    expandedThreads = {};
+    collapsed = {};
+    expandedMore = {};
+    loadingComments = false;
     loaded = false;
-    loadingRoots = false;
+    me = null;
     meReady = false;
+    replyTo = null;
+    editingId = null;
+    pickerFor = null;
+    chapterPicker = false;
     error = "";
+    highlightId = null;
   }
 
   async function initChapter() {
@@ -107,69 +151,24 @@
     }
   }
 
+  async function refreshComments() {
+    const res = await api.getComments(chapter);
+    comments = res.comments;
+    recalcCounts();
+  }
+
   async function showComments() {
-    if (loaded || loadingRoots) return;
-    loadingRoots = true;
+    if (loaded || loadingComments) return;
+    loadingComments = true;
     error = "";
     try {
-      const res = await api.getRootComments(chapter);
-      comments = res.comments;
-      replyCounts = res.replyCounts ?? {};
-      counts = { total: res.total, roots: res.roots, replies: res.replies };
-      count = res.total;
+      await refreshComments();
       loaded = true;
     } catch (e) {
       error = e instanceof Error ? e.message : "Failed to load comments";
     } finally {
-      loadingRoots = false;
+      loadingComments = false;
     }
-  }
-
-  async function refreshRoots() {
-    try {
-      const res = await api.getRootComments(chapter);
-      const roots = res.comments;
-      const rootIds = new Set(roots.map((c) => c.id));
-      comments = [...roots, ...comments.filter((c) => c.parentId != null && rootIds.has(c.parentId))];
-      replyCounts = res.replyCounts ?? {};
-      counts = { total: res.total, roots: res.roots, replies: res.replies };
-      count = res.total;
-      loaded = true;
-    } catch {
-      /* keep existing list */
-    }
-  }
-
-  async function loadThread(rootId: number, force = false) {
-    if (loadingReplies[rootId]) return;
-    if (!force && repliesFor(rootId).length > 0) {
-      toggleThread(rootId);
-      return;
-    }
-    loadingReplies = { ...loadingReplies, [rootId]: true };
-    try {
-      const res = await api.getReplies(rootId);
-      comments = [...comments.filter((c) => c.parentId !== rootId), ...res.comments];
-      replyCounts = { ...replyCounts, [String(rootId)]: res.comments.length };
-      expandedThreads = { ...expandedThreads, [rootId]: true };
-    } catch (e) {
-      error = e instanceof Error ? e.message : "Failed to load replies";
-    } finally {
-      loadingReplies = { ...loadingReplies, [rootId]: false };
-    }
-  }
-
-  function onRepliesClick(rootId: number) {
-    if (expandedThreads[rootId]) {
-      toggleThread(rootId);
-    } else {
-      loadThread(rootId);
-    }
-  }
-
-  function replyTotal(rootId: number): number {
-    const known = Number(replyCounts[String(rootId)] ?? 0);
-    return Math.max(known, repliesFor(rootId).length);
   }
 
   $effect(() => {
@@ -179,6 +178,10 @@
 
   onMount(() => {
     authError = new URLSearchParams(window.location.search).get("auth_error");
+    const mq = window.matchMedia("(max-width: 639px)");
+    const updateMobile = () => (isMobile = mq.matches);
+    updateMobile();
+    mq.addEventListener("change", updateMobile);
     const id = setInterval(async () => {
       if (document.hidden || editingId !== null || !loaded) return;
       try {
@@ -186,33 +189,59 @@
         if (res.total !== counts.total) {
           counts = res;
           count = res.total;
-          await refreshRoots();
+          try {
+            await refreshComments();
+          } catch {
+            
+          }
         }
       } catch {
         /* ignore transient poll errors */
       }
     }, 30000);
-    return () => clearInterval(id);
+    return () => {
+      clearInterval(id);
+      mq.removeEventListener("change", updateMobile);
+    };
   });
 
+  function removeLocalSubtree(id: number) {
+    const ids = new Set<number>();
+    const stack = [id];
+    while (stack.length > 0) {
+      const cur = stack.pop()!;
+      if (ids.has(cur)) continue;
+      ids.add(cur);
+      for (const c of comments) if (c.parentId === cur) stack.push(c.id);
+    }
+    comments = comments.filter((c) => !ids.has(c.id));
+    recalcCounts();
+  }
+
   async function postNew(body: string) {
-    await api.postComment(chapter, body, null);
-    await refreshRoots();
+    const { comment } = await api.postComment(chapter, body, null);
+    if (loaded) {
+      comments = [...comments, comment];
+    } else {
+      try {
+        const res = await api.getComments(chapter);
+        comments = res.comments;
+      } catch {
+        comments = [comment];
+      }
+      loaded = true;
+    }
+    recalcCounts();
     window.dispatchEvent(new Event("gsgw-notifications-refresh"));
   }
 
   async function postReply(parentId: number, body: string) {
     const { comment } = await api.postComment(chapter, body, parentId);
+    comments = [...comments, comment];
+    collapsed = { ...collapsed, [parentId]: false };
+    expandedMore = { ...expandedMore, [parentId]: true };
     replyTo = null;
-    const rootId = comment?.parentId ?? parentId;
-    await loadThread(rootId, true);
-    try {
-      const res = await api.getCommentCount(chapter);
-      counts = res;
-      count = res.total;
-    } catch {
-      /* ignore */
-    }
+    recalcCounts();
     const id = comment?.id;
     if (id) {
       await tick();
@@ -264,8 +293,8 @@
     if (editingId === null) return;
     const body = editDraft.trim();
     if (!body) return;
+    const id = editingId;
     try {
-      const id = editingId;
       await api.editComment(id, body);
       comments = comments.map((c) => (c.id === id ? { ...c, body, edited: true } : c));
       editingId = null;
@@ -278,26 +307,247 @@
     if (!confirm("Delete this comment?")) return;
     try {
       await api.deleteComment(id);
-      comments = comments.filter((c) => c.id !== id && c.parentId !== id);
-      await refreshRoots();
+      try {
+        await refreshComments();
+      } catch {
+        removeLocalSubtree(id);
+      }
     } catch (e) {
       error = e instanceof Error ? e.message : "Failed to delete";
     }
   }
 </script>
 
-{#snippet reactionPills(reactions: api.Reaction[], handler: (emoji: string) => void)}
+{#snippet reactionPills(reactions: api.Reaction[], onToggle: (emoji: string) => void)}
   {#each reactions.filter((r) => r.count > 0) as reaction (reaction.emoji)}
     <button
       type="button"
-      class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors {reaction.mine ? 'border-primary/50 bg-primary/10 text-primary' : 'border-base-content/10 bg-base-200/50 text-base-content/70 hover:border-primary/30 hover:bg-base-200'}"
-      title={reaction.users.join(", ")}
-      onclick={() => handler(reaction.emoji)}
+      class="inline-flex min-h-8 items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors {reaction.mine
+        ? 'border-primary/50 bg-primary/10 text-primary'
+        : 'border-base-content/10 bg-base-200/60 text-base-content/70 hover:border-primary/30 hover:bg-base-200'}"
+      title={(reaction.users ?? []).join(", ")}
+      onclick={() => onToggle(reaction.emoji)}
     >
       <span class="text-sm leading-none">{reaction.emoji}</span>
       <span class="tabular-nums">{reaction.count}</span>
     </button>
   {/each}
+{/snippet}
+
+{#snippet commentNode(node: CommentNode, depth: number, parent: CommentNode | null)}
+  {@const isRoot = depth === 0}
+  {@const hasChildren = node.children.length > 0}
+  {@const hiddenCount = Math.max(0, node.children.length - VISIBLE_REPLIES)}
+  <li data-depth={depth} class="relative">
+    <article
+      data-cmt-id={node.id}
+      class="group rounded-2xl border border-base-content/10 bg-base-100 shadow-sm transition-colors hover:border-base-content/20 {isRoot
+        ? 'p-3.5 sm:p-4'
+        : 'p-3 sm:p-3.5'} {highlightId === node.id ? 'cmt-flash' : ''}"
+    >
+      <div class="flex items-start gap-2.5 sm:gap-3">
+        <Avatar src={node.author.avatarUrl} alt="" class="mt-0.5 ring-1 ring-base-content/10" size={2} />
+        <div class="min-w-0 flex-1 pt-0.5">
+          <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+            <span class="text-sm font-semibold leading-none text-base-content">{node.author.displayName}</span>
+            {#if node.author.provider === "discord"}
+              <span
+                class="inline-flex items-center gap-1 rounded-full bg-[#5865F2]/12 px-2 py-0.5 text-[10px] font-semibold leading-none text-[#5865F2]"
+                title="Signed in with Discord"
+              >
+                <Icon icon="mdi:discord" class="size-3" /> Discord
+              </span>
+            {:else}
+              <span
+                class="inline-flex items-center gap-1 rounded-full bg-base-content/8 px-2 py-0.5 text-[10px] font-semibold leading-none text-base-content/60"
+                title="Signed in with GitHub"
+              >
+                <Icon icon="mdi:github" class="size-3" /> GitHub
+              </span>
+            {/if}
+            {#if node.author.isLegacy}
+              <span
+                class="inline-flex items-center gap-0.5 rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-amber-600"
+                title="Commented before the new comment system"
+              >
+                <Icon icon="lucide:history" class="size-3" /> legacy
+              </span>
+            {/if}
+            <span class="text-xs text-base-content/40">{relTime(node.createdAt)}</span>
+            {#if node.edited}<span class="text-xs text-base-content/35">· edited</span>{/if}
+          </div>
+        </div>
+      </div>
+
+      {#if editingId === node.id}
+        <div class="mt-2">
+          <textarea
+            bind:value={editDraft}
+            rows="2"
+            maxlength="4000"
+            class="block w-full resize-none rounded-xl border border-base-content/15 bg-base-200/50 px-3 py-2 text-sm leading-relaxed text-base-content outline-none focus:border-primary/50"
+          ></textarea>
+          <div class="mt-1.5 flex gap-1.5">
+            <button
+              type="button"
+              class="rounded-lg bg-primary px-3 py-1 text-xs font-semibold text-primary-content transition-colors hover:bg-primary/90"
+              onclick={saveEdit}
+            >
+              Save
+            </button>
+            <button
+              type="button"
+              class="rounded-lg px-3 py-1 text-xs font-medium text-base-content/60 transition-colors hover:bg-base-content/5"
+              onclick={() => (editingId = null)}
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      {:else}
+        <div
+          class="md mt-2 break-words text-sm leading-6 text-base-content/90 {isRoot
+            ? 'sm:text-[15px] sm:leading-7'
+            : ''}"
+        >
+          {@html renderCommentBody(node, parent)}
+        </div>
+      {/if}
+
+      <div class="mt-2.5 flex flex-wrap items-center gap-1">
+        {@render reactionPills(node.reactions, (emoji) => react(node.id, emoji))}
+
+        <button
+          type="button"
+          class="inline-flex size-8 items-center justify-center rounded-full text-base-content/45 transition-colors hover:bg-base-content/5 hover:text-primary {pickerFor ===
+          node.id
+            ? 'bg-primary/10 text-primary'
+            : ''}"
+          title="Add reaction"
+          aria-label="Add reaction"
+          onclick={() => (pickerFor = pickerFor === node.id ? null : node.id)}
+        >
+          <Icon icon="lucide:smile-plus" class="size-4" />
+        </button>
+
+        {#if me}
+          <button
+            type="button"
+            class="inline-flex min-h-8 items-center rounded-full px-2.5 py-1.5 text-xs font-semibold text-base-content/50 transition-colors hover:bg-base-content/5 hover:text-base-content/85 {replyTo ===
+            node.id
+              ? 'text-primary'
+              : ''}"
+            onclick={() => (replyTo = replyTo === node.id ? null : node.id)}
+          >
+            Reply
+          </button>
+        {/if}
+
+        {#if me && me.id === node.author.id}
+          <button
+            type="button"
+            class="inline-flex size-8 items-center justify-center rounded-full text-base-content/40 transition-colors hover:bg-base-content/5 hover:text-primary"
+            title="Edit comment"
+            aria-label="Edit comment"
+            onclick={() => startEdit(node)}
+          >
+            <Icon icon="lucide:pencil" class="size-4" />
+          </button>
+        {/if}
+
+        {#if me && (me.isAdmin || me.id === node.author.id)}
+          <button
+            type="button"
+            class="inline-flex size-8 items-center justify-center rounded-full text-base-content/40 transition-colors hover:bg-error/10 hover:text-error"
+            title="Delete comment"
+            aria-label="Delete comment"
+            onclick={() => removeComment(node.id)}
+          >
+            <Icon icon="lucide:trash-2" class="size-4" />
+          </button>
+        {/if}
+      </div>
+
+      {#if pickerFor === node.id}
+        <div class="mt-2 flex flex-wrap gap-0.5 rounded-xl border border-base-content/10 bg-base-200/50 p-1">
+          {#each EMOJIS as emoji (emoji)}
+            <button
+              type="button"
+              class="rounded-lg px-2.5 py-2 text-base leading-none transition-colors hover:bg-base-200"
+              onclick={() => react(node.id, emoji)}
+            >
+              {emoji}
+            </button>
+          {/each}
+        </div>
+      {/if}
+
+      {#if replyTo === node.id && me}
+        <div class="mt-2.5">
+          <CommentComposer
+            autofocus
+            placeholder={`Reply to ${node.author.displayName}…`}
+            submitLabel="Reply"
+            onSubmit={async (body) => postReply(node.id, body)}
+            onCancel={() => (replyTo = null)}
+          />
+        </div>
+      {/if}
+
+      {#if hasChildren}
+        <button
+          type="button"
+          class="-ml-2 mt-1.5 inline-flex min-h-8 items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold transition-colors {isCollapsed(
+            node,
+          )
+            ? 'text-primary/85 hover:bg-primary/10 hover:text-primary'
+            : 'text-base-content/40 hover:bg-base-content/5 hover:text-base-content/70'}"
+          aria-expanded={!isCollapsed(node)}
+          onclick={() => (collapsed[node.id] = !isCollapsed(node))}
+        >
+          <Icon
+            icon={isCollapsed(node) ? "lucide:chevron-down" : "lucide:chevron-up"}
+            class="size-4"
+          />
+          {#if isCollapsed(node)}
+            {node.children.length} {node.children.length === 1 ? "reply" : "replies"}
+          {:else}
+            Hide {node.children.length} {node.children.length === 1 ? "reply" : "replies"}
+          {/if}
+        </button>
+      {/if}
+    </article>
+
+    {#if hasChildren && !isCollapsed(node)}
+      <div class={depth < indentCap ? 'relative ml-1 pt-2 sm:ml-1.5' : 'pt-2'}>
+        {#if depth < indentCap}
+          <button
+            type="button"
+            class="thread-rail"
+            aria-label="Collapse thread"
+            onclick={() => (collapsed[node.id] = true)}
+          ></button>
+        {/if}
+        <ul class="comment-list list-none space-y-4 {depth < indentCap ? 'pl-3.5 sm:pl-4' : ''}">
+          {#each visibleChildren(node) as child (child.id)}
+            {@render commentNode(child, depth + 1, node)}
+          {/each}
+        </ul>
+        {#if hiddenCount > 0 && !expandedMore[node.id]}
+          <div class={depth < indentCap ? 'pl-3.5 sm:pl-4' : ''}>
+            <button
+              type="button"
+              class="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-2xl border border-base-content/10 bg-base-100 px-4 py-3 text-xs font-semibold text-primary/85 shadow-sm transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary"
+              onclick={() => (expandedMore[node.id] = true)}
+            >
+              <Icon icon="lucide:chevron-down" class="size-4" />
+              Show {hiddenCount} more {hiddenCount === 1 ? "reply" : "replies"}
+            </button>
+          </div>
+        {/if}
+      </div>
+    {/if}
+  </li>
 {/snippet}
 
 {#if authError}
@@ -321,7 +571,9 @@
       {#if me}
         <button
           type="button"
-          class="inline-flex items-center rounded-full border p-2 transition-colors {chapterPicker ? 'border-primary/40 text-primary' : 'border-base-content/10 bg-base-200/50 text-base-content/45 hover:border-primary/30 hover:text-primary'}"
+          class="inline-flex items-center rounded-full border p-2 transition-colors {chapterPicker
+            ? 'border-primary/40 text-primary'
+            : 'border-base-content/10 bg-base-200/50 text-base-content/45 hover:border-primary/30 hover:text-primary'}"
           onclick={() => (chapterPicker = !chapterPicker)}
           aria-label="React to this chapter"
         >
@@ -335,7 +587,13 @@
     {#if chapterPicker}
       <div class="mx-auto mt-2 flex w-fit flex-wrap justify-center gap-0.5 rounded-xl border border-base-content/10 bg-base-200/40 p-1.5">
         {#each EMOJIS as emoji (emoji)}
-          <button type="button" class="rounded-lg px-2 py-1.5 text-base leading-none transition-colors hover:bg-base-200" onclick={() => reactChapter(emoji)}>{emoji}</button>
+          <button
+            type="button"
+            class="rounded-lg px-2 py-1.5 text-base leading-none transition-colors hover:bg-base-200"
+            onclick={() => reactChapter(emoji)}
+          >
+            {emoji}
+          </button>
         {/each}
       </div>
     {/if}
@@ -356,7 +614,9 @@
     <div class="inline-flex rounded-lg border border-base-content/10 bg-base-200/50 p-0.5 text-xs" role="group" aria-label="Sort comments">
       <button
         type="button"
-        class="rounded-md px-2.5 py-1 font-medium transition-colors {sort === 'new' ? 'bg-base-100 text-base-content shadow-sm' : 'text-base-content/50 hover:text-base-content'}"
+        class="rounded-md px-2.5 py-1 font-medium transition-colors {sort === 'new'
+          ? 'bg-base-100 text-base-content shadow-sm'
+          : 'text-base-content/50 hover:text-base-content'}"
         aria-pressed={sort === "new"}
         onclick={() => (sort = "new")}
       >
@@ -364,7 +624,9 @@
       </button>
       <button
         type="button"
-        class="rounded-md px-2.5 py-1 font-medium transition-colors {sort === 'old' ? 'bg-base-100 text-base-content shadow-sm' : 'text-base-content/50 hover:text-base-content'}"
+        class="rounded-md px-2.5 py-1 font-medium transition-colors {sort === 'old'
+          ? 'bg-base-100 text-base-content shadow-sm'
+          : 'text-base-content/50 hover:text-base-content'}"
         aria-pressed={sort === "old"}
         onclick={() => (sort = "old")}
       >
@@ -388,9 +650,9 @@
         type="button"
         class="inline-flex items-center gap-2 rounded-xl border border-base-content/10 bg-base-100 px-4 py-2.5 text-sm font-semibold text-base-content transition-colors hover:border-primary/40 hover:text-primary disabled:opacity-60"
         onclick={showComments}
-        disabled={loadingRoots}
+        disabled={loadingComments}
       >
-        {#if loadingRoots}
+        {#if loadingComments}
           <Icon icon="svg-spinners:180-ring" class="size-4" />
         {:else}
           <Icon icon="lucide:message-square" class="size-4" />
@@ -404,136 +666,53 @@
       {/if}
     </div>
   {/if}
+{:else if topLevel.length === 0}
+  <div class="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-base-content/15 py-10 text-center">
+    <Icon icon="lucide:message-square-dashed" class="size-6 text-base-content/25" />
+    <p class="text-sm text-base-content/45">No comments yet. Be the first!</p>
+  </div>
 {:else}
-  <ul class="cmt-list space-y-3">
-    {#each topLevel as comment (comment.id)}
-      {@const replies = repliesFor(comment.id)}
-      {@const replyCountTotal = replyTotal(comment.id)}
-      <li
-        data-cmt-id={comment.id}
-        class="rounded-2xl border border-base-content/10 bg-base-100 p-3.5 transition-colors hover:border-base-content/20 sm:p-4 {highlightId === comment.id ? 'cmt-flash' : ''}"
-      >
-        {@render commentItem(comment, false)}
-        {#if replyCountTotal > 0}
-          <button
-            type="button"
-            class="mt-3 flex items-center gap-1.5 text-xs font-semibold text-primary/80 transition-colors hover:text-primary disabled:opacity-60"
-            onclick={() => onRepliesClick(comment.id)}
-            disabled={loadingReplies[comment.id]}
-            aria-expanded={!!expandedThreads[comment.id]}
-          >
-            {#if loadingReplies[comment.id]}
-              <Icon icon="svg-spinners:180-ring" class="size-3.5" />
-              Loading replies…
-            {:else}
-              <Icon icon={expandedThreads[comment.id] ? "lucide:chevron-up" : "lucide:chevron-down"} class="size-3.5" />
-              {expandedThreads[comment.id]
-                ? "Hide replies"
-                : `View ${replyCountTotal} ${replyCountTotal === 1 ? "reply" : "replies"}`}
-            {/if}
-          </button>
-          {#if expandedThreads[comment.id]}
-            <div class="cmt-thread mt-2.5 space-y-2.5 border-l-2 border-primary/25 pl-3 sm:pl-4">
-              {#each replies as reply (reply.id)}
-                <div data-cmt-id={reply.id} class="rounded-xl bg-base-200/50 p-3 {highlightId === reply.id ? 'cmt-flash' : ''}">
-                  {@render commentItem(reply, true)}
-                </div>
-              {/each}
-            </div>
-          {/if}
-        {/if}
-      </li>
+  <ul class="comment-list list-none space-y-7">
+    {#each topLevel as root (root.id)}
+      {@render commentNode(root, 0, null)}
     {/each}
   </ul>
 {/if}
 
-{#snippet commentItem(comment: Comment, compact = false)}
-  <div class="flex gap-2.5 sm:gap-3">
-    <Avatar src={comment.author.avatarUrl} alt="" class="ring-1 ring-base-content/10" size={compact ? 1.75 : 2.25} />
-    <div class="min-w-0 flex-1">
-      <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-        <span class="text-sm font-semibold text-base-content">{comment.author.displayName}</span>
-        {#if comment.author.provider === "discord"}
-          <span class="inline-flex items-center gap-1 rounded-md bg-[#5865F2]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#5865F2]">
-            <Icon icon="mdi:discord" class="size-3" /> Discord
-          </span>
-        {:else}
-          <span class="inline-flex items-center gap-1 rounded-md bg-base-content/10 px-1.5 py-0.5 text-[10px] font-semibold text-base-content/60">
-            <Icon icon="mdi:github" class="size-3" /> GitHub
-          </span>
-        {/if}
-        {#if comment.author.isLegacy}
-          <span class="inline-flex items-center gap-1 rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-600" title="Commented before the new comment system">
-            <Icon icon="lucide:history" class="size-3" /> legacy
-          </span>
-        {/if}
-        <span class="text-xs text-base-content/40" title={comment.createdAt}>{relTime(comment.createdAt)}</span>
-        {#if comment.edited}<span class="text-xs text-base-content/30">· edited</span>{/if}
-      </div>
-
-      {#if editingId === comment.id}
-        <div class="mt-2">
-          <textarea bind:value={editDraft} rows="3" maxlength="4000" class="block w-full resize-none rounded-xl border border-base-content/15 bg-base-200/50 px-3 py-2 text-sm leading-relaxed text-base-content outline-none focus:border-primary/50"></textarea>
-          <div class="mt-1.5 flex gap-2">
-            <button type="button" class="rounded-lg bg-primary px-3 py-1 text-xs font-semibold text-primary-content transition-colors hover:bg-primary/90" onclick={saveEdit}>Save</button>
-            <button type="button" class="rounded-lg px-3 py-1 text-xs font-medium text-base-content/60 transition-colors hover:bg-base-content/5" onclick={() => (editingId = null)}>Cancel</button>
-          </div>
-        </div>
-      {:else}
-        <div class="md mt-1.5 text-sm leading-relaxed text-base-content/90 break-words">
-          {@html renderMarkdown(comment.body)}
-        </div>
-      {/if}
-
-      <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
-        {@render reactionPills(comment.reactions, (emoji) => react(comment.id, emoji))}
-
-        <button
-          type="button"
-          class="inline-flex items-center rounded-full border p-2 transition-colors {pickerFor === comment.id ? 'border-primary/40 text-primary' : 'border-base-content/10 bg-base-200/50 text-base-content/45 hover:border-primary/30 hover:text-primary'}"
-          onclick={() => (pickerFor = pickerFor === comment.id ? null : comment.id)}
-          aria-label="Add reaction"
-        >
-          <Icon icon="lucide:smile-plus" class="size-4" />
-        </button>
-
-        {#if me}
-          <button type="button" class="ml-0.5 rounded-lg px-2 py-1 text-xs font-medium transition-colors hover:bg-base-content/5 hover:text-primary {replyTo === comment.id ? 'text-primary' : 'text-base-content/50'}" onclick={() => (replyTo = replyTo === comment.id ? null : comment.id)}>Reply</button>
-        {/if}
-        {#if me && me.id === comment.author.id}
-          <button type="button" class="rounded-lg px-2 py-1 text-xs font-medium text-base-content/50 transition-colors hover:bg-base-content/5 hover:text-primary" onclick={() => startEdit(comment)}>Edit</button>
-        {/if}
-        {#if me && (me.isAdmin || me.id === comment.author.id)}
-          <button type="button" class="rounded-lg px-2 py-1 text-xs font-medium text-base-content/50 transition-colors hover:bg-error/10 hover:text-error" onclick={() => removeComment(comment.id)}>Delete</button>
-        {/if}
-      </div>
-
-      {#if pickerFor === comment.id}
-        <div class="mt-2 flex flex-wrap gap-0.5 rounded-xl border border-base-content/10 bg-base-200/40 p-1.5">
-          {#each EMOJIS as emoji (emoji)}
-            <button type="button" class="rounded-lg px-2 py-1.5 text-base leading-none transition-colors hover:bg-base-200" onclick={() => react(comment.id, emoji)}>{emoji}</button>
-          {/each}
-        </div>
-      {/if}
-
-      {#if me && replyTo === comment.id}
-        <div class="mt-3">
-          <CommentComposer
-            autofocus
-            placeholder={`Reply to ${comment.author.displayName}…`}
-            submitLabel="Reply"
-            onSubmit={(body) => postReply(comment.id, body)}
-            onCancel={() => (replyTo = null)}
-          />
-        </div>
-      {/if}
-    </div>
-  </div>
-{/snippet}
-
 <style>
-  .cmt-list {
+  ul.comment-list,
+  ul.comment-list ul {
     list-style: none;
+  }
+  .thread-rail {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 14px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .thread-rail::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--color-base-content) 15%, transparent);
+    transition:
+      background-color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+  .thread-rail:hover::before,
+  .thread-rail:focus-visible::before {
+    background: color-mix(in oklab, var(--color-primary) 60%, transparent);
+    box-shadow: 0 0 8px color-mix(in oklab, var(--color-primary) 35%, transparent);
+    outline: none;
   }
   .cmt-flash {
     animation: cmt-flash 1.8s ease-out;
@@ -557,9 +736,14 @@
     color: var(--color-primary);
     text-decoration: underline;
     text-underline-offset: 2px;
+    overflow-wrap: anywhere;
   }
   .md :global(a:hover) {
     text-decoration: none;
+  }
+  .md :global(.cmt-mention) {
+    color: var(--color-primary);
+    font-weight: 600;
   }
   .md :global(code) {
     background: color-mix(in oklab, currentColor 10%, transparent);

@@ -1,6 +1,6 @@
 import { currentUser, isAdmin } from "../../_lib/auth";
 import type { CommentRow, Env } from "../../_lib/db";
-import { first, run } from "../../_lib/db";
+import { all, first, run } from "../../_lib/db";
 import { error, json, readJson } from "../../_lib/http";
 
 async function loadOwned(env: Env, id: number, userId: number) {
@@ -47,6 +47,24 @@ export const onRequestDelete = async (context: any): Promise<Response> => {
   if (!row) return error("Comment not found", 404);
   if (row.user_id !== user.id && !isAdmin(user)) return error("Not allowed", 403);
 
-  await run(env, "UPDATE comments SET deleted = 1, body = '' WHERE id = ? OR parent_id = ?", [id, id]);
+  const subtree = await all<{ id: number }>(
+    env,
+    `WITH RECURSIVE descendants(id) AS (
+       SELECT id FROM comments WHERE id = ?
+       UNION ALL
+       SELECT c.id FROM comments c JOIN descendants d ON c.parent_id = d.id
+     )
+     SELECT id FROM descendants`,
+    [id]
+  );
+  const ids = subtree.map((row) => row.id);
+  if (ids.length > 0) {
+    const placeholders = ids.map(() => "?").join(",");
+    await run(
+      env,
+      `UPDATE comments SET deleted = 1, body = '' WHERE id IN (${placeholders})`,
+      ids
+    );
+  }
   return json({ ok: true });
 };

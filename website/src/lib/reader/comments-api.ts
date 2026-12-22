@@ -94,6 +94,10 @@ export function getRootComments(chapter: string): Promise<RootCommentsResponse> 
   return request(`/api/comments?chapter=${encodeURIComponent(chapter)}&scope=roots`);
 }
 
+export function getComments(chapter: string): Promise<{ comments: Comment[]; total: number }> {
+  return request(`/api/comments?chapter=${encodeURIComponent(chapter)}`);
+}
+
 export function getReplies(id: number): Promise<{ comments: Comment[]; total: number }> {
   return request(`/api/comments/${id}/replies`);
 }

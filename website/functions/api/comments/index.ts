@@ -146,15 +146,17 @@ export const onRequestPost = async (context: any): Promise<Response> => {
 
   let parentId: number | null = null;
   let replyRecipientId: number | null = null;
-  if (payload.parentId) {
-    const parent = await first<{ id: number; parent_id: number | null; user_id: number; chapter: string }>(
+  if (payload.parentId != null) {
+    const pid = Number(payload.parentId);
+    if (!Number.isInteger(pid) || pid <= 0) return error("Invalid parent comment");
+    const parent = await first<{ id: number; user_id: number; chapter: string }>(
       env,
-      "SELECT id, parent_id, user_id, chapter FROM comments WHERE id = ? AND deleted = 0",
-      [payload.parentId]
+      "SELECT id, user_id, chapter FROM comments WHERE id = ? AND deleted = 0",
+      [pid]
     );
     if (!parent || parent.chapter !== chapter) return error("Invalid parent comment");
     replyRecipientId = parent.user_id;
-    parentId = parent.parent_id ?? parent.id;
+    parentId = parent.id;
   }
 
   const result = await run(
