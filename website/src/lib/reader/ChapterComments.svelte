@@ -83,7 +83,7 @@
 
   function renderCommentBody(node: CommentNode, parent: CommentNode | null): string {
     const html = renderMarkdown(node.body);
-    if (!parent) return html;
+    if (!parent || parent.author.id === node.author.id) return html;
     const mention = `<span class="cmt-mention">@${escapeHtml(parent.author.displayName)}</span> `;
     return html.startsWith("<p>") ? `<p>${mention}${html.slice(3)}` : `${mention}${html}`;
   }
@@ -519,7 +519,7 @@
     </article>
 
     {#if hasChildren && !isCollapsed(node)}
-      <div class={depth < indentCap ? 'relative ml-1 pt-2 sm:ml-1.5' : 'pt-2'}>
+      <div class={depth < indentCap ? 'relative ml-2.5 pt-2 sm:ml-3' : 'pt-2'}>
         {#if depth < indentCap}
           <button
             type="button"
@@ -528,13 +528,13 @@
             onclick={() => (collapsed[node.id] = true)}
           ></button>
         {/if}
-        <ul class="comment-list list-none space-y-4 {depth < indentCap ? 'pl-3.5 sm:pl-4' : ''}">
+        <ul class="comment-list list-none space-y-4 {depth < indentCap ? 'pl-2 sm:pl-2.5' : ''}">
           {#each visibleChildren(node) as child (child.id)}
             {@render commentNode(child, depth + 1, node)}
           {/each}
         </ul>
         {#if hiddenCount > 0 && !expandedMore[node.id]}
-          <div class={depth < indentCap ? 'pl-3.5 sm:pl-4' : ''}>
+          <div class={depth < indentCap ? 'pl-2 sm:pl-2.5' : ''}>
             <button
               type="button"
               class="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-2xl border border-base-content/10 bg-base-100 px-4 py-3 text-xs font-semibold text-primary/85 shadow-sm transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary"
@@ -687,13 +687,18 @@
   .thread-rail {
     position: absolute;
     left: 0;
-    top: 0;
+    top: -1px;
     bottom: 0;
-    width: 14px;
+    width: 8px;
     padding: 0;
     border: 0;
     background: transparent;
     cursor: pointer;
+  }
+  @media (min-width: 640px) {
+    .thread-rail {
+      width: 10px;
+    }
   }
   .thread-rail::before {
     content: "";

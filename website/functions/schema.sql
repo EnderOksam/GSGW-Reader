@@ -18,7 +18,6 @@ CREATE TABLE IF NOT EXISTS comments (
   user_id INTEGER NOT NULL REFERENCES users (id),
   parent_id INTEGER REFERENCES comments (id),
   body TEXT NOT NULL,
-  legacy_id TEXT UNIQUE,
   is_legacy INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT,
@@ -44,7 +43,6 @@ CREATE TABLE IF NOT EXISTS reactions (
   comment_id INTEGER NOT NULL REFERENCES comments (id),
   user_id INTEGER NOT NULL REFERENCES users (id),
   emoji TEXT NOT NULL,
-  legacy_id TEXT UNIQUE,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   UNIQUE (comment_id, user_id, emoji)
 );
@@ -56,7 +54,6 @@ CREATE TABLE IF NOT EXISTS chapter_reactions (
   chapter TEXT NOT NULL,
   user_id INTEGER NOT NULL REFERENCES users (id),
   emoji TEXT NOT NULL,
-  legacy_id TEXT UNIQUE,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   UNIQUE (chapter, user_id, emoji)
 );
