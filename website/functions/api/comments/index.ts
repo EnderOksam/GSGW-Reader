@@ -3,6 +3,7 @@ import type { CommentRow, Env } from "../../_lib/db";
 import { all, first, run } from "../../_lib/db";
 import { serializeComments } from "../../_lib/comments";
 import { error, json, readJson } from "../../_lib/http";
+import { deliverReplyDm } from "../../_lib/discord-notifications";
 
 export const MAX_BODY = 4000;
 export const MAX_CHAPTER = 200;
@@ -177,6 +178,7 @@ export const onRequestPost = async (context: any): Promise<Response> => {
        VALUES (?, ?, datetime('now'))`,
       [replyRecipientId, id]
     );
+    context.waitUntil(deliverReplyDm(env, id, new URL(context.request.url).origin));
   }
   const row = await first<CommentRow>(
     env,
