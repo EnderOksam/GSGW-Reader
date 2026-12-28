@@ -42,6 +42,7 @@
     createdAtLabel: string;
   };
 
+  const PREFS_KEY = "gsgw-notification-prefs";
   const ANNOUNCEMENT_SEEN_KEY = "gsgw-last-announcement";
   const MODE_KEY = "gsgw-notification-mode";
 
@@ -68,13 +69,11 @@
   let panelRequestId = 0;
   let dialogError = $state("");
 
-  let deliveryPreferences = $state<api.NotificationPreferences | null>(null);
-  let discordDraft = $state(false);
-  let prefsLoading = $state(false);
-  let prefsSaving = $state(false);
-  let prefsError = $state("");
-  let testSending = $state(false);
-  let testResult = $state("");
+  let prefs = $state({
+    discord: false,
+    email: false,
+    emailAddress: "",
+  });
 
   const notifications = $derived(
     notificationItems
@@ -88,7 +87,7 @@
     notifications.some((notification) => notificationState.readIds.includes(notification.id)),
   );
   const returnTo = $derived(page.url.pathname + (browser ? page.url.search + page.url.hash : ""));
-  const isSubscribed = $derived(deliveryPreferences?.discordDmEnabled ?? false);
+  const isSubscribed = $derived(prefs.discord || prefs.email);
   const latestAnnouncementId = $derived(announcements[0]?.messageId ?? null);
   const canToggle = $derived(variant === "home" && announcements.length > 0);
   const showDot = $derived(hasUnread || (canToggle && hasAnnouncementUnread));
@@ -96,6 +95,10 @@
   onMount(() => {
     mounted = true;
     lastPathname = page.url.pathname;
+    try {
+      const raw = localStorage.getItem(PREFS_KEY);
+      if (raw) prefs = { ...prefs, ...JSON.parse(raw) };
+    } catch {}
     const savedMode = storedMode();
     if (savedMode === "notifications" || (savedMode === "announcements" && canToggle)) mode = savedMode;
     refreshAnnouncementUnread();
@@ -104,7 +107,6 @@
     const refresh = () => {
       if (!document.hidden) void refreshNotifications();
     };
-    const refreshPreferences = () => { void refreshNotifications(true); };
     const handleVisibility = () => {
       if (document.visibilityState === "visible") refresh();
     };
@@ -118,7 +120,6 @@
     document.addEventListener("visibilitychange", handleVisibility);
     window.addEventListener("storage", handleStorage);
     window.addEventListener("gsgw-notifications-refresh", refresh);
-    window.addEventListener("gsgw-notification-preferences-refresh", refreshPreferences);
 
     return () => {
       mounted = false;
@@ -128,7 +129,6 @@
       document.removeEventListener("visibilitychange", handleVisibility);
       window.removeEventListener("storage", handleStorage);
       window.removeEventListener("gsgw-notifications-refresh", refresh);
-      window.removeEventListener("gsgw-notification-preferences-refresh", refreshPreferences);
     };
   });
 
@@ -192,20 +192,13 @@
     try {
       const res = await api.getMe();
       if (!mounted) return;
-      if (me?.id !== res.user?.id) {
-        notificationItems = [];
-        deliveryPreferences = null;
-        discordDraft = false;
-        prefsError = "";
-        testResult = "";
-      }
+      if (me?.id !== res.user?.id) notificationItems = [];
       me = res.user;
       loadNotificationState(me?.id ?? null);
     } catch {
       if (!mounted) return;
       me = null;
       notificationItems = [];
-      deliveryPreferences = null;
       loadNotificationState(null);
     } finally {
       if (mounted) meReady = true;
@@ -316,8 +309,6 @@
         const result = await api.getNotifications();
         if (!mounted || me?.id !== userId) return false;
         notificationItems = result.notifications.map(mapNotification);
-        deliveryPreferences = result.preferences;
-        if (!subscribeModal?.open) discordDraft = result.preferences.discordDmEnabled;
         return true;
       } catch (e) {
         notificationsError = e instanceof Error ? e.message : "Failed to load notifications";
@@ -414,72 +405,21 @@
   }
 
   function openSubscribe() {
-    prefsError = "";
-    testResult = "";
-    discordDraft = isSubscribed;
-    if (showDialog(subscribeModal) && me) void loadDeliveryPreferences();
+    void showDialog(subscribeModal);
   }
 
-  async function loadDeliveryPreferences() {
-    if (!me) return;
-    const userId = me.id;
-    prefsLoading = true;
-    try {
-      const result = await api.getNotificationPreferences();
-      if (!mounted || me?.id !== userId) return;
-      deliveryPreferences = result;
-      discordDraft = result.discordDmEnabled;
-    } catch (cause) {
-      prefsError = cause instanceof Error ? cause.message : "Couldn't load preferences";
-    } finally {
-      prefsLoading = false;
-    }
+  function togglePref(key: "discord" | "email") {
+    prefs = { ...prefs, [key]: !prefs[key] };
   }
 
-  async function persistPrefs(enabled: boolean): Promise<boolean> {
-    if (!me || prefsSaving) return false;
-    const userId = me.id;
-    prefsSaving = true;
-    prefsError = "";
-    testResult = "";
-    try {
-      const result = await api.saveNotificationPreferences(enabled);
-      if (!mounted || me?.id !== userId) return false;
-      deliveryPreferences = result;
-      discordDraft = result.discordDmEnabled;
-      window.dispatchEvent(new Event("gsgw-notification-preferences-refresh"));
-      return true;
-    } catch (cause) {
-      prefsError = cause instanceof Error ? cause.message : "Couldn't save preferences";
-      showDialog(subscribeModal);
-      return false;
-    } finally {
-      prefsSaving = false;
-    }
+  function savePrefs() {
+    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+    subscribeModal?.close();
   }
 
-  async function savePrefs() {
-    if (await persistPrefs(discordDraft)) subscribeModal?.close();
-  }
-
-  async function unsubscribe() {
-    await persistPrefs(false);
-  }
-
-  async function sendTestDm() {
-    if (testSending || !me) return;
-    const userId = me.id;
-    testSending = true;
-    testResult = "";
-    prefsError = "";
-    try {
-      await api.sendTestDm();
-      if (mounted && me?.id === userId) testResult = "Test DM sent. Check Discord.";
-    } catch (cause) {
-      if (mounted && me?.id === userId) prefsError = cause instanceof Error ? cause.message : "Couldn't send the test DM";
-    } finally {
-      testSending = false;
-    }
+  function unsubscribe() {
+    prefs = { ...prefs, discord: false, email: false };
+    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
   }
 
   function handleMeAvatarBroken() {
@@ -555,18 +495,18 @@
 {#snippet headerControls()}
   <div class="flex items-center gap-2 shrink-0 {isHome ? '' : 'ml-auto'}">
     {#if mode === "notifications" && isSubscribed}
-      <button type="button" onclick={unsubscribe} disabled={prefsSaving} class="btn btn-ghost btn-xs rounded-full text-base-content/55 hover:text-error">{prefsSaving ? "Saving…" : "Unsubscribe"}</button>
+      <button type="button" onclick={unsubscribe} class="btn btn-ghost btn-xs rounded-full text-base-content/55 hover:text-error">Unsubscribe</button>
     {/if}
     <button
       type="button"
       onclick={openSubscribe}
-      disabled={!meReady || prefsSaving}
-      aria-label="Reply notification preferences"
-      title="Reply notification preferences"
-      class="btn btn-xs rounded-full border border-primary/20 bg-primary/10 text-primary hover:bg-primary/20"
+      disabled
+      aria-label="Subscriptions are currently unavailable"
+      title="Subscriptions are currently unavailable"
+      class="btn btn-xs cursor-not-allowed rounded-full border border-base-content/10 bg-base-content/5 text-base-content/35 opacity-50"
     >
       <Icon icon={isSubscribed ? "lucide:settings-2" : "lucide:bell-plus"} class="size-3.5" />
-      <span>{isSubscribed ? "Manage" : "Subscribe"}</span>
+      <span class="line-through">{isSubscribed ? "Manage" : "Subscribe"}</span>
     </button>
     <form method="dialog">
       <button class="btn btn-ghost btn-xs btn-circle {isHome ? 'text-white/50 hover:text-white' : 'text-base-content/50 hover:text-primary'}" aria-label="Close">
@@ -835,62 +775,62 @@
     </div>
 
     <div class="p-5 space-y-3">
-      {#if !me}
-        <p class="text-sm text-base-content/70">Sign in with Discord to receive reply DMs.</p>
-        <a href={api.loginUrl(returnTo)} class="btn btn-sm border-primary/30 bg-primary/15 text-primary">
-          <Icon icon="mdi:discord" class="size-4" /> Sign in with Discord
-        </a>
-      {:else if me.provider !== "discord"}
-        <p class="text-sm text-base-content/70">Discord DMs are available for comments posted with a Discord account. You're currently signed in with {me.provider}.</p>
-        <a href={api.loginUrl(returnTo)} class="btn btn-sm border-primary/30 bg-primary/15 text-primary">Sign in with Discord</a>
-      {:else if prefsLoading}
-        <p class="text-sm text-base-content/60" role="status">Loading preferences…</p>
-      {:else}
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <button
           type="button"
-          onclick={() => { discordDraft = !discordDraft; testResult = ""; }}
-          disabled={prefsSaving || testSending || !deliveryPreferences || (!deliveryPreferences.discordDmAvailable && !discordDraft)}
-          aria-pressed={discordDraft}
-          aria-label="Discord DM"
-          class="w-full text-left rounded-xl border p-4 transition-all disabled:cursor-not-allowed disabled:opacity-50 {discordDraft ? 'border-primary/40 bg-primary/10 ring-1 ring-primary/20' : 'border-base-content/10 bg-base-200/40 hover:bg-base-200/60'}"
+          onclick={() => togglePref("discord")}
+          class="text-left rounded-xl border p-4 transition-all {prefs.discord ? 'border-primary/40 bg-primary/10 ring-1 ring-primary/20' : 'border-base-content/10 bg-base-200/40 hover:bg-base-200/60'}"
         >
           <div class="flex items-start justify-between gap-3">
             <div class="flex size-10 items-center justify-center rounded-xl bg-primary/15 text-primary">
               <Icon icon="mdi:discord" class="size-5" />
             </div>
-            <span class="mt-1 inline-flex size-5 items-center justify-center rounded-full border {discordDraft ? 'border-primary bg-primary text-primary-content' : 'border-base-content/20 text-transparent'}">
+            <span class="mt-1 inline-flex size-5 items-center justify-center rounded-full border {prefs.discord ? 'border-primary bg-primary text-primary-content' : 'border-base-content/20 text-transparent'}">
               <Icon icon="mdi:check" class="size-3.5" />
             </span>
           </div>
           <p class="mt-3 text-sm font-semibold text-base-content">Discord DM</p>
-          <p class="mt-1 text-xs leading-relaxed text-base-content/50">Receive a direct message with a reply preview and chapter link when someone replies to your comment.</p>
+          <p class="mt-1 text-xs leading-relaxed text-base-content/50">Receive a direct message when someone replies.</p>
         </button>
-        {#if deliveryPreferences && !deliveryPreferences.discordDmAvailable}
-          <p class="text-xs text-base-content/60">Discord DMs are currently unavailable. You can still turn off a saved subscription.</p>
-        {:else}
-          <p class="text-xs leading-relaxed text-base-content/50">Saved to your Discord account across devices. You must share a server with the bot and allow direct messages from server members. In-site notifications stay available if Discord can't deliver a DM.</p>
-        {/if}
-        {#if isSubscribed && deliveryPreferences?.discordDmAvailable}
-          <button type="button" onclick={sendTestDm} disabled={testSending || prefsSaving || discordDraft !== isSubscribed} class="btn btn-ghost btn-sm text-primary">
-            {testSending ? "Sending…" : "Send test DM"}
-          </button>
-        {/if}
+
+        <button
+          type="button"
+          onclick={() => togglePref("email")}
+          class="text-left rounded-xl border p-4 transition-all {prefs.email ? 'border-primary/40 bg-primary/10 ring-1 ring-primary/20' : 'border-base-content/10 bg-base-200/40 hover:bg-base-200/60'}"
+        >
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex size-10 items-center justify-center rounded-xl bg-primary/15 text-primary">
+              <Icon icon="lucide:mail" class="size-5" />
+            </div>
+            <span class="mt-1 inline-flex size-5 items-center justify-center rounded-full border {prefs.email ? 'border-primary bg-primary text-primary-content' : 'border-base-content/20 text-transparent'}">
+              <Icon icon="mdi:check" class="size-3.5" />
+            </span>
+          </div>
+          <p class="mt-3 text-sm font-semibold text-base-content">Email</p>
+          <p class="mt-1 text-xs leading-relaxed text-base-content/50">Receive an email when someone replies.</p>
+        </button>
+      </div>
+
+      {#if prefs.email}
+        <label class="block">
+          <span class="mb-1.5 block text-xs font-medium text-base-content/60">Email address</span>
+          <input
+            type="email"
+            bind:value={prefs.emailAddress}
+            autocomplete="email"
+            class="input input-bordered input-sm w-full bg-base-200/60 text-base-content focus:input-primary"
+          />
+        </label>
       {/if}
-      {#if prefsError}
-        <p class="text-xs text-error" role="alert">{prefsError}</p>
-        {#if !deliveryPreferences && me}
-          <button type="button" onclick={loadDeliveryPreferences} disabled={prefsLoading} class="btn btn-ghost btn-xs">Retry</button>
-        {/if}
-      {/if}
-      {#if testResult}<p class="text-xs text-success" role="status">{testResult}</p>{/if}
+
     </div>
 
     <div class="p-5 pt-0 flex items-center justify-end gap-2">
       <form method="dialog">
         <button class="btn btn-ghost btn-sm text-base-content/60 hover:text-primary">Cancel</button>
       </form>
-      <button type="button" onclick={savePrefs} disabled={!me || me.provider !== "discord" || prefsLoading || prefsSaving || testSending || !deliveryPreferences || discordDraft === isSubscribed} class="btn btn-sm border-primary/30 bg-primary/15 text-primary hover:bg-primary/25 hover:border-primary/40">
-        {prefsSaving ? "Saving…" : "Save preferences"}
+      <button type="button" onclick={savePrefs} class="btn btn-sm border-primary/30 bg-primary/15 text-primary hover:bg-primary/25 hover:border-primary/40">
+        Save preferences
       </button>
     </div>
   </div>

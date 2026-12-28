@@ -49,12 +49,6 @@ export interface UserNotification {
 
 export interface NotificationsResponse {
   notifications: UserNotification[];
-  preferences: NotificationPreferences;
-}
-
-export interface NotificationPreferences {
-  discordDmEnabled: boolean;
-  discordDmAvailable: boolean;
 }
 
 const base = "";
@@ -79,21 +73,6 @@ export function getMe(): Promise<{ user: Me | null }> {
 
 export function getNotifications(): Promise<NotificationsResponse> {
   return request("/api/notifications");
-}
-
-export function getNotificationPreferences(): Promise<NotificationPreferences> {
-  return request("/api/notifications/preferences");
-}
-
-export function saveNotificationPreferences(discordDmEnabled: boolean): Promise<NotificationPreferences> {
-  return request("/api/notifications/preferences", {
-    method: "PATCH",
-    body: JSON.stringify({ discordDmEnabled }),
-  });
-}
-
-export function sendTestDm(): Promise<{ sent: boolean }> {
-  return request("/api/notifications/test", { method: "POST", body: "{}" });
 }
 
 export interface CommentCounts {

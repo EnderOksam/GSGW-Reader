@@ -2,7 +2,6 @@ import { currentUser } from "../_lib/auth";
 import type { Env } from "../_lib/db";
 import { all } from "../_lib/db";
 import { error, json } from "../_lib/http";
-import { notificationPreferences } from "../_lib/notification-preferences";
 
 interface NotificationRow {
   id: number;
@@ -47,5 +46,5 @@ export const onRequestGet = async (context: any): Promise<Response> => {
     excerpt: row.excerpt,
     createdAt: row.created_at,
   }));
-  return json({ notifications, preferences: await notificationPreferences(env, user) });
+  return json({ notifications });
 };
