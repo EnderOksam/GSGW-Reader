@@ -28,6 +28,7 @@ vite.config.*.timestamp-*
 
 # Sen testing stuff
 scripts/Testing
+.dev.vars*
 
 # OS
 .DS_Store

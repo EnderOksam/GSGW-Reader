@@ -1105,10 +1105,12 @@
 {/if}
 
 <!-- --- Book-specific reference panels --- -->
-{#if bookSlug === "gsgw"}
-  <ReferencePanel {currentChapter} />
-{:else if bookSlug === "debut"}
-  <DebutReferencePanel {currentChapter} />
+{#if prefs.config.referenceVisible}
+  {#if bookSlug === "gsgw"}
+    <ReferencePanel {currentChapter} bind:referenceVisible={prefs.config.referenceVisible} />
+  {:else if bookSlug === "debut"}
+    <DebutReferencePanel {currentChapter} bind:referenceVisible={prefs.config.referenceVisible} />
+  {/if}
 {/if}
 
 <!-- --- Modal: Table of Contents --- -->
@@ -1346,6 +1348,12 @@
             <span class="text-sm">Show navbar</span>
             <input type="checkbox" class="toggle toggle-primary toggle-sm" bind:checked={prefs.config.navbarVisible} />
           </label>
+          {#if bookSlug === "gsgw" || bookSlug === "debut"}
+            <label class="flex items-center justify-between cursor-pointer">
+              <span class="text-sm">Show reference page</span>
+              <input type="checkbox" class="toggle toggle-primary toggle-sm" bind:checked={prefs.config.referenceVisible} />
+            </label>
+          {/if}
           <div class="form-control gap-1.5">
             <label class="label-text text-xs font-medium">Scroll Gradient</label>
             <div class="flex w-full rounded-full bg-base-100 p-0.5 ring-1 ring-base-content/10">

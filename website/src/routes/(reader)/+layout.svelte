@@ -38,6 +38,7 @@
       hyphens: false,
       indent: false,
       navbarVisible: true,
+      referenceVisible: true,
       navbarSticky: true,
       solidBackground: true,
       illustrationStyle: "default",
@@ -82,6 +83,7 @@
         hyphens: false,
         indent: false,
         navbarVisible: true,
+        referenceVisible: true,
         navbarSticky: true,
         solidBackground: true,
         illustrationStyle: "default",
@@ -114,6 +116,11 @@
 
   // 2. Derive values from URL position
   const bookSlug = $derived(pathSegments[1] ?? "lotm");
+  $effect(() => {
+    if (!prefs.config.referenceVisible || (bookSlug !== "gsgw" && bookSlug !== "debut")) {
+      readerState.refPanelOpen = false;
+    }
+  });
   const currentTL = $derived(pathSegments[2] ?? "webnovel");
   const currentChapter = $derived(
     pathSegments[3] !== undefined ? Number(pathSegments[3]) : 1
@@ -457,7 +464,7 @@
     </div>
   {/if}
 
-  {#if bookSlug === "gsgw" || bookSlug === "debut"}
+  {#if prefs.config.referenceVisible && (bookSlug === "gsgw" || bookSlug === "debut")}
     <button
       onclick={() => readerState.refPanelOpen = !readerState.refPanelOpen}
       class="group fixed right-0 top-1/2 -translate-y-1/2 z-40 flex items-center justify-center size-9 rounded-l-xl bg-base-100/90 backdrop-blur-md shadow-lg shadow-base-content/10 border border-base-content/15 border-r-0 cursor-pointer hover:bg-base-100 hover:shadow-xl hover:border-primary/30 transition-all duration-200"
