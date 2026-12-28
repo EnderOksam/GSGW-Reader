@@ -385,6 +385,7 @@
       .snippet-preview .padding-window,
       .snippet-preview .braun-tv-text,
       .snippet-preview .braun-doll-text { padding: 1em 0 !important; }
+      .snippet-preview .braun-tv-text.nosp { padding: 0 !important; }
       .snippet-preview .braun-tv-text {
         font-weight: 700;
         font-size: 1.15em;
@@ -647,8 +648,9 @@
     // Belt and braces: these three windows get all of their spacing from padding, and
     // they're the only windows with no other visual treatment.
     for (const el of snippetPreviewEl.querySelectorAll<HTMLElement>(".padding-window, .braun-tv-text, .braun-doll-text")) {
-      el.style.setProperty("padding-top", "1em", "important");
-      el.style.setProperty("padding-bottom", "1em", "important");
+      const padding = el.matches(".braun-tv-text.nosp") ? "0" : "1em";
+      el.style.setProperty("padding-top", padding, "important");
+      el.style.setProperty("padding-bottom", padding, "important");
     }
   }
 

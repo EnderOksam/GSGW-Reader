@@ -841,3 +841,13 @@ body {
   font-style: normal;
   font-display: swap;
 }
+
+/* --- Tangs Budaejjigae (Delusion Home Shopping) --- */
+
+@font-face {
+  font-family: "Tangs Budaejjigae";
+  src: url("/fonts/TangsBudaejjigae-Light.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}

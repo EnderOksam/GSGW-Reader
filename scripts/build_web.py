@@ -123,7 +123,7 @@ NOTE_WINDOW_RE = re.compile(r"![-]+(?:[ \t]+(plaintext|bracket))?\n(.*?)\n[-]+!"
 STICKY_WINDOW_RE = re.compile(r"!\$(?:[ \t]+(left))?\n(.*?)\n\$!", re.DOTALL)
 PAPER_BOAT_WINDOW_RE = re.compile(r"!pb(?: (?P<doc>doc))?\n(.*?)\npb!", re.DOTALL)
 BRAUN_WINDOW_RE = re.compile(r"!\[\n(.*?)\n\]!", re.DOTALL)
-BRAUN_TV_TEXT_RE = re.compile(r"\$[Bb][Rr][Tt]\n(.*?)\n[Bb][Rr][Tt]\$", re.DOTALL)
+BRAUN_TV_TEXT_RE = re.compile(r'\$[Bb][Rr][Tt](?:[ \t]+(?P<nosp>nosp))?\n(?P<inner>.*?)\n[Bb][Rr][Tt]\$', re.DOTALL)
 BRAUN_DOLL_TEXT_RE = re.compile(r"\$[Bb][Rr][Dd]\n(.*?)\n[Bb][Rr][Dd]\$", re.DOTALL)
 PADDING_WINDOW_RE = re.compile(r"\$p(?:[ \t]+class=\"([\w-]+)\")?\n(.*?)\np\$", re.DOTALL)
 
@@ -955,8 +955,9 @@ def scare_zone_replacer(match):
 
 def braun_text_replacer(class_name):
     def replacer(match):
-        inner = re.sub(r"\n+", "\n\n", match.group(1))
-        return f"\n{make_window(class_name, inner)}\n"
+        inner = re.sub(r"\n+", "\n\n", match.groupdict().get("inner", match.group(1)))
+        extra_class = "nosp" if match.groupdict().get("nosp") else None
+        return f"\n{make_window(class_name, inner, extra_class)}\n"
     return replacer
 
 

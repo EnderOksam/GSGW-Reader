@@ -454,6 +454,16 @@
   font-display: swap;
 }
 
+/* --- Tangs Budaejjigae (Delusion Home Shopping) --- */
+
+@font-face {
+  font-family: "Tangs Budaejjigae";
+  src: url("../Fonts/TangsBudaejjigae-Light.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
 .cover-page {
   text-align: center;
   margin: 0;
@@ -1113,6 +1123,11 @@ pre.gauge {
 
 .birthdaygift {
   font-family: 'MapoBackpacking', 'Georgia', serif;
+}
+
+.dhs {
+  font-family: 'Tangs Budaejjigae', sans-serif;
+  font-weight: 300;
 }
 
 /* Equalize Latin against the body default (Libron 400): cap-height
@@ -1865,6 +1880,10 @@ html body .alert-window .comment {
 .braun-tv-text,
 .braun-doll-text {
   padding: 1em 0;
+}
+
+.braun-tv-text.nosp {
+  padding: 0;
 }
 
 .padding-window p,
