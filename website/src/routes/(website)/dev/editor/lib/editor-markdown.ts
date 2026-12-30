@@ -802,7 +802,7 @@ export function preprocessMarkdown(text: string, book: string = "gsgw"): string 
 
   s = s.replace(/!\[\n(.*?)\n\]!/gs, (_: string, inner: string) => makeWindow("braun-screen", inner));
 
-  s = s.replace(/\$Brt\n(.*?)\nBrt\$/gis, (_: string, inner: string) => "\n" + makeWindow("braun-tv-text", toParagraphs(fmtInline(inner))) + "\n");
+  s = s.replace(/\$Brt(?:[ \t]+(nosp))?\n(.*?)\nBrt\$/gis, (_: string, nosp: string | undefined, inner: string) => "\n" + makeWindow("braun-tv-text", toParagraphs(fmtInline(inner)), nosp ? "nosp" : undefined) + "\n");
   s = s.replace(/\$Brd\n(.*?)\nBrd\$/gis, (_: string, inner: string) => "\n" + makeWindow("braun-doll-text", toParagraphs(fmtInline(inner))) + "\n");
   s = s.replace(/\$p(?:[ \t]+class="([\w-]+)")?\n(.*?)\np\$/gs, (_: string, cls: string | undefined, inner: string) => {
     // Keep Markdown hard breaks inside one paragraph, including spanning italics.

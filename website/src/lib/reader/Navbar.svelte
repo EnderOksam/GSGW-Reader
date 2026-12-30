@@ -385,6 +385,7 @@
       .snippet-preview .padding-window,
       .snippet-preview .braun-tv-text,
       .snippet-preview .braun-doll-text { padding: 1em 0 !important; }
+      .snippet-preview .braun-tv-text.nosp { padding: 0 !important; }
       .snippet-preview .braun-tv-text {
         font-weight: 700;
         font-size: 1.15em;
@@ -647,8 +648,9 @@
     // Belt and braces: these three windows get all of their spacing from padding, and
     // they're the only windows with no other visual treatment.
     for (const el of snippetPreviewEl.querySelectorAll<HTMLElement>(".padding-window, .braun-tv-text, .braun-doll-text")) {
-      el.style.setProperty("padding-top", "1em", "important");
-      el.style.setProperty("padding-bottom", "1em", "important");
+      const padding = el.matches(".braun-tv-text.nosp") ? "0" : "1em";
+      el.style.setProperty("padding-top", padding, "important");
+      el.style.setProperty("padding-bottom", padding, "important");
     }
   }
 
@@ -1105,10 +1107,12 @@
 {/if}
 
 <!-- --- Book-specific reference panels --- -->
-{#if bookSlug === "gsgw"}
-  <ReferencePanel {currentChapter} />
-{:else if bookSlug === "debut"}
-  <DebutReferencePanel {currentChapter} />
+{#if prefs.config.referenceVisible}
+  {#if bookSlug === "gsgw"}
+    <ReferencePanel {currentChapter} bind:referenceVisible={prefs.config.referenceVisible} />
+  {:else if bookSlug === "debut"}
+    <DebutReferencePanel {currentChapter} bind:referenceVisible={prefs.config.referenceVisible} />
+  {/if}
 {/if}
 
 <!-- --- Modal: Table of Contents --- -->
@@ -1346,6 +1350,12 @@
             <span class="text-sm">Show navbar</span>
             <input type="checkbox" class="toggle toggle-primary toggle-sm" bind:checked={prefs.config.navbarVisible} />
           </label>
+          {#if bookSlug === "gsgw" || bookSlug === "debut"}
+            <label class="flex items-center justify-between cursor-pointer">
+              <span class="text-sm">Show reference page</span>
+              <input type="checkbox" class="toggle toggle-primary toggle-sm" bind:checked={prefs.config.referenceVisible} />
+            </label>
+          {/if}
           <div class="form-control gap-1.5">
             <label class="label-text text-xs font-medium">Scroll Gradient</label>
             <div class="flex w-full rounded-full bg-base-100 p-0.5 ring-1 ring-base-content/10">

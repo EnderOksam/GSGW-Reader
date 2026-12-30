@@ -821,6 +821,10 @@
   padding: 1em 0;
 }
 
+.reader-container .braun-tv-text.nosp {
+  padding: 0;
+}
+
 .reader-container .braun-tv-text {
   font-weight: 700;
   font-size: 1.15em;

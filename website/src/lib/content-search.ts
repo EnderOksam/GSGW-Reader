@@ -40,7 +40,7 @@ function cleanContentForSearch(text: string): string {
     .replace(/\+[-=~\$]+\n?([\s\S]*?)\n?[-=~\$]+\+/g, "$1")
     .replace(/[&][-\$]+\n?([\s\S]*?)\n?[-\$]+[&]/g, "$1")
     .replace(/[!][-\$[\]]+\n?([\s\S]*?)\n?[\-\$[\]]+!/g, "$1")
-    .replace(/\$Brt\n?([\s\S]*?)\n?Brt\$/gi, "$1")
+    .replace(/\$Brt(?:[ \t]+nosp)?\n?([\s\S]*?)\n?Brt\$/gi, "$1")
     .replace(/\$Brd\n?([\s\S]*?)\n?Brd\$/gi, "$1")
     .replace(/!pb\n?([\s\S]*?)\n?pb!/g, "$1")
     .replace(/\$p\n?([\s\S]*?)\n?p\$/g, "$1");
