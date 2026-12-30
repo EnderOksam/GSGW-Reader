@@ -872,7 +872,9 @@
                   </div>
                   <div class="shrink-0 text-right">
                     <div class="font-mono text-sm font-bold leading-tight tabular-nums">{u.comments}</div>
-                    <div class="font-mono text-[10px] text-base-content/40">{u.chapters} ch</div>
+                    <div class="font-mono text-[10px] text-base-content/40">
+                      {u.comments === 1 ? "comment" : "comments"}
+                    </div>
                   </div>
                 </button>
               {:else}
