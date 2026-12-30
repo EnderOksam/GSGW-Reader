@@ -2,7 +2,7 @@ import type { Env } from "../../../_lib/db";
 import { first, run } from "../../../_lib/db";
 import { avatarUrl, displayName, exchangeCode, fetchUser } from "../../../_lib/discord";
 import { isSecure, redirectWithCookies } from "../../../_lib/http";
-import { clearOAuthState, createSessionCookie, readOAuthState } from "../../../_lib/session";
+import { clearOAuthState, createAuthHintCookie, createSessionCookie, readOAuthState } from "../../../_lib/session";
 
 export const onRequestGet = async (context: any): Promise<Response> => {
   const env = context.env as Env;
@@ -26,11 +26,12 @@ export const onRequestGet = async (context: any): Promise<Response> => {
 
     await run(
       env,
-      `INSERT INTO users (provider, provider_user_id, login, display_name, avatar_url, is_legacy)
-       VALUES ('discord', ?, ?, ?, ?, 0)
+      `INSERT INTO users (provider, provider_user_id, login, display_name, avatar_url, is_legacy, access_token)
+       VALUES ('discord', ?, ?, ?, ?, 0, ?)
        ON CONFLICT (provider, provider_user_id)
-       DO UPDATE SET login = excluded.login, display_name = excluded.display_name, avatar_url = excluded.avatar_url`,
-      [discordUser.id, discordUser.username, displayName(discordUser), avatarUrl(discordUser)]
+       DO UPDATE SET login = excluded.login, display_name = excluded.display_name,
+         avatar_url = excluded.avatar_url, access_token = excluded.access_token`,
+      [discordUser.id, discordUser.username, displayName(discordUser), avatarUrl(discordUser), accessToken]
     );
 
     const row = await first<{ id: number }>(
@@ -46,5 +47,5 @@ export const onRequestGet = async (context: any): Promise<Response> => {
 
   const returnTo =
     stored.returnTo.startsWith("/") && !stored.returnTo.startsWith("//") ? stored.returnTo : "/";
-  return redirectWithCookies(returnTo, [sessionCookie, clearOAuthState(secure)]);
+  return redirectWithCookies(returnTo, [sessionCookie, createAuthHintCookie(secure), clearOAuthState(secure)]);
 };

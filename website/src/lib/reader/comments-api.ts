@@ -52,6 +52,26 @@ export interface NotificationsResponse {
 }
 
 const base = "";
+const AUTH_HINT_COOKIE = "gsgw_authed";
+const AVATAR_LOGOUT_KEY = "gsgw-avatar-logout-at";
+let mePromise: Promise<{ user: Me | null }> | null = null;
+let refreshPromise: Promise<{ user: Me | null }> | null = null;
+
+export function hasAuthHint(): boolean {
+  if (typeof document === "undefined") return false;
+  return document.cookie.split(";").some((part) => part.trim().startsWith(`${AUTH_HINT_COOKIE}=1`));
+}
+
+function clearAuthHint(): void {
+  mePromise = null;
+  if (typeof document === "undefined") return;
+  const secure = window.location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `${AUTH_HINT_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax${secure}`;
+}
+
+export function invalidateMe(): void {
+  mePromise = null;
+}
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${base}${path}`, {
@@ -62,13 +82,57 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const text = await res.text();
   const data = text ? JSON.parse(text) : null;
   if (!res.ok) {
-    throw new Error((data && data.error) || `Request failed (${res.status})`);
+    if (res.status === 401) clearAuthHint();
+    const err = new Error((data && data.error) || `Request failed (${res.status})`) as Error & { status?: number };
+    err.status = res.status;
+    throw err;
   }
   return data as T;
 }
 
 export function getMe(): Promise<{ user: Me | null }> {
-  return request("/api/me");
+  if (!hasAuthHint()) return Promise.resolve({ user: null });
+  if (!mePromise) {
+    mePromise = request<{ user: Me | null }>("/api/me")
+      .then((res) => {
+        if (!res.user) clearAuthHint();
+        return res;
+      })
+      .catch((error) => {
+        mePromise = null;
+        throw error;
+      });
+  }
+  return mePromise;
+}
+
+export function refreshMe(): Promise<{ user: Me | null }> {
+  if (!hasAuthHint()) return Promise.resolve({ user: null });
+  if (!refreshPromise) {
+    refreshPromise = request<{ user: Me | null }>("/api/me", { method: "POST" })
+      .then((res) => {
+        if (!res.user) clearAuthHint();
+        else mePromise = Promise.resolve(res);
+        return res;
+      })
+      .catch((error) => {
+        mePromise = null;
+        throw error;
+      })
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
+}
+
+export function allowAvatarLogoutRetry(): boolean {
+  try {
+    const last = Number(sessionStorage.getItem(AVATAR_LOGOUT_KEY) || "0");
+    if (Date.now() - last < 120_000) return false;
+    sessionStorage.setItem(AVATAR_LOGOUT_KEY, String(Date.now()));
+  } catch {}
+  return true;
 }
 
 export function getNotifications(): Promise<NotificationsResponse> {

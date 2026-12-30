@@ -2,7 +2,7 @@ import type { Env } from "../../../_lib/db";
 import { first, run } from "../../../_lib/db";
 import { avatarUrl, displayName, exchangeCode, fetchUser } from "../../../_lib/github";
 import { isSecure, redirectWithCookies } from "../../../_lib/http";
-import { clearOAuthState, createSessionCookie, readOAuthState } from "../../../_lib/session";
+import { clearOAuthState, createAuthHintCookie, createSessionCookie, readOAuthState } from "../../../_lib/session";
 
 export const onRequestGet = async (context: any): Promise<Response> => {
   const env = context.env as Env;
@@ -48,5 +48,5 @@ export const onRequestGet = async (context: any): Promise<Response> => {
 
   const returnTo =
     stored.returnTo.startsWith("/") && !stored.returnTo.startsWith("//") ? stored.returnTo : "/";
-  return redirectWithCookies(returnTo, [sessionCookie, clearOAuthState(secure)]);
+  return redirectWithCookies(returnTo, [sessionCookie, createAuthHintCookie(secure), clearOAuthState(secure)]);
 };

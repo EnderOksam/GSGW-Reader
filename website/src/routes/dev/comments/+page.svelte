@@ -122,9 +122,21 @@
   let meReady = $state(false);
   let meAvatarBroken = $state(false);
 
-  function handleMeAvatarBroken() {
+  async function handleMeAvatarBroken() {
     if (meAvatarBroken) return;
     meAvatarBroken = true;
+    const previousAvatar = me?.avatarUrl;
+    try {
+      const res = await api.refreshMe();
+      if (res.user) {
+        me = res.user;
+        if (res.user.avatarUrl !== previousAvatar) meAvatarBroken = false;
+        return;
+      }
+    } catch (e) {
+      if ((e as { status?: number }).status !== 401) return;
+    }
+    if (!api.allowAvatarLogoutRetry()) return;
     window.location.href = api.logoutUrl(page.url.pathname);
   }
 

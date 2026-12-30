@@ -1,6 +1,7 @@
 import { cookie, parseCookies } from "./http";
 
 const COOKIE_NAME = "gsgw_sid";
+const AUTH_HINT_COOKIE = "gsgw_authed";
 const TTL_SECONDS = 60 * 60 * 24 * 30;
 const STATE_COOKIE = "gsgw_oauth_state";
 
@@ -60,6 +61,14 @@ export async function createSessionCookie(secret: string, uid: number, secure: b
 
 export function clearSessionCookie(secure: boolean): string {
   return cookie(COOKIE_NAME, "", { maxAge: 0, secure });
+}
+
+export function createAuthHintCookie(secure: boolean): string {
+  return cookie(AUTH_HINT_COOKIE, "1", { maxAge: TTL_SECONDS, secure, httpOnly: false });
+}
+
+export function clearAuthHintCookie(secure: boolean): string {
+  return cookie(AUTH_HINT_COOKIE, "", { maxAge: 0, secure, httpOnly: false });
 }
 
 export async function readSession(request: Request, secret: string): Promise<SessionPayload | null> {

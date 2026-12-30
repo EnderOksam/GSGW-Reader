@@ -198,7 +198,7 @@
       } catch {
         /* ignore transient poll errors */
       }
-    }, 30000);
+    }, 60000);
     return () => {
       clearInterval(id);
       mq.removeEventListener("change", updateMobile);

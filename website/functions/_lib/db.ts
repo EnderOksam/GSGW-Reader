@@ -28,6 +28,7 @@ export interface UserRow {
   display_name: string | null;
   avatar_url: string | null;
   is_legacy: number;
+  access_token?: string | null;
   token_scopes?: string | null;
 }
 

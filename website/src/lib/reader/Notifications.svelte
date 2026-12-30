@@ -115,7 +115,7 @@
         refresh();
       }
     };
-    const poll = window.setInterval(refresh, 30_000);
+    const poll = window.setInterval(refresh, 60_000);
     window.addEventListener("focus", refresh);
     document.addEventListener("visibilitychange", handleVisibility);
     window.addEventListener("storage", handleStorage);
@@ -312,6 +312,13 @@
         return true;
       } catch (e) {
         notificationsError = e instanceof Error ? e.message : "Failed to load notifications";
+        if (!api.hasAuthHint()) {
+          if (mounted) {
+            me = null;
+            notificationItems = [];
+            loadNotificationState(null);
+          }
+        }
         return false;
       } finally {
         notificationsLoading = false;
@@ -422,9 +429,21 @@
     localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
   }
 
-  function handleMeAvatarBroken() {
+  async function handleMeAvatarBroken() {
     if (meAvatarBroken) return;
     meAvatarBroken = true;
+    const previousAvatar = me?.avatarUrl;
+    try {
+      const res = await api.refreshMe();
+      if (res.user) {
+        me = res.user;
+        if (res.user.avatarUrl !== previousAvatar) meAvatarBroken = false;
+        return;
+      }
+    } catch (e) {
+      if ((e as { status?: number }).status !== 401) return;
+    }
+    if (!api.allowAvatarLogoutRetry()) return;
     window.location.href = api.logoutUrl(returnTo);
   }
 
