@@ -64,7 +64,7 @@
     chapters: ChapterStat[];
     users: UserSummary[];
     recent: RecentComment[];
-    results: RecentComment[];
+    results?: RecentComment[];
   }
 
   interface ThreadNode extends api.Comment {

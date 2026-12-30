@@ -18,7 +18,8 @@
     count = $bindable(0),
     me = $bindable<api.Me | null>(null),
     meReady = $bindable(false),
-  }: { chapter: string; count?: number; me?: api.Me | null; meReady?: boolean } = $props();
+    down = $bindable(false),
+  }: { chapter: string; count?: number; me?: api.Me | null; meReady?: boolean; down?: boolean } = $props();
 
   const VISIBLE_REPLIES = 2;
 
@@ -127,6 +128,7 @@
     pickerFor = null;
     chapterPicker = false;
     error = "";
+    down = false;
     highlightId = null;
   }
 
@@ -145,6 +147,7 @@
       chapterReactions = reactRes.reactions;
     } catch (e) {
       error = e instanceof Error ? e.message : "Failed to load comments";
+      down = api.isCommentsDownError(e);
     } finally {
       loadingCount = false;
       meReady = true;
@@ -155,6 +158,7 @@
     const res = await api.getComments(chapter);
     comments = res.comments;
     recalcCounts();
+    down = false;
   }
 
   async function showComments() {
@@ -166,6 +170,7 @@
       loaded = true;
     } catch (e) {
       error = e instanceof Error ? e.message : "Failed to load comments";
+      down = api.isCommentsDownError(e);
     } finally {
       loadingComments = false;
     }
@@ -191,12 +196,12 @@
           count = res.total;
           try {
             await refreshComments();
-          } catch {
-            
+          } catch (e) {
+            if (api.isCommentsDownError(e)) down = true;
           }
         }
-      } catch {
-        /* ignore transient poll errors */
+      } catch (e) {
+        if (api.isCommentsDownError(e)) down = true;
       }
     }, 60000);
     return () => {
@@ -219,41 +224,51 @@
   }
 
   async function postNew(body: string) {
-    const { comment } = await api.postComment(chapter, body, null);
-    if (loaded) {
-      comments = [...comments, comment];
-    } else {
-      try {
-        const res = await api.getComments(chapter);
-        comments = res.comments;
-      } catch {
-        comments = [comment];
+    try {
+      const { comment } = await api.postComment(chapter, body, null);
+      if (loaded) {
+        comments = [...comments, comment];
+      } else {
+        try {
+          const res = await api.getComments(chapter);
+          comments = res.comments;
+        } catch {
+          comments = [comment];
+        }
+        loaded = true;
       }
-      loaded = true;
+      recalcCounts();
+      window.dispatchEvent(new Event("gsgw-notifications-refresh"));
+    } catch (e) {
+      if (api.isCommentsDownError(e)) down = true;
+      throw e;
     }
-    recalcCounts();
-    window.dispatchEvent(new Event("gsgw-notifications-refresh"));
   }
 
   async function postReply(parentId: number, body: string) {
-    const { comment } = await api.postComment(chapter, body, parentId);
-    comments = [...comments, comment];
-    collapsed = { ...collapsed, [parentId]: false };
-    expandedMore = { ...expandedMore, [parentId]: true };
-    replyTo = null;
-    recalcCounts();
-    const id = comment?.id;
-    if (id) {
-      await tick();
-      document
-        .querySelector(`[data-cmt-id="${id}"]`)
-        ?.scrollIntoView({ block: "center", behavior: "smooth" });
-      highlightId = id;
-      setTimeout(() => {
-        if (highlightId === id) highlightId = null;
-      }, 1800);
+    try {
+      const { comment } = await api.postComment(chapter, body, parentId);
+      comments = [...comments, comment];
+      collapsed = { ...collapsed, [parentId]: false };
+      expandedMore = { ...expandedMore, [parentId]: true };
+      replyTo = null;
+      recalcCounts();
+      const id = comment?.id;
+      if (id) {
+        await tick();
+        document
+          .querySelector(`[data-cmt-id="${id}"]`)
+          ?.scrollIntoView({ block: "center", behavior: "smooth" });
+        highlightId = id;
+        setTimeout(() => {
+          if (highlightId === id) highlightId = null;
+        }, 1800);
+      }
+      window.dispatchEvent(new Event("gsgw-notifications-refresh"));
+    } catch (e) {
+      if (api.isCommentsDownError(e)) down = true;
+      throw e;
     }
-    window.dispatchEvent(new Event("gsgw-notifications-refresh"));
   }
 
   async function reactChapter(emoji: string) {
@@ -267,6 +282,7 @@
       chapterPicker = false;
     } catch (e) {
       error = e instanceof Error ? e.message : "Failed to react";
+      if (api.isCommentsDownError(e)) down = true;
     }
   }
 
@@ -281,6 +297,7 @@
       pickerFor = null;
     } catch (e) {
       error = e instanceof Error ? e.message : "Failed to react";
+      if (api.isCommentsDownError(e)) down = true;
     }
   }
 
@@ -300,6 +317,7 @@
       editingId = null;
     } catch (e) {
       error = e instanceof Error ? e.message : "Failed to edit";
+      if (api.isCommentsDownError(e)) down = true;
     }
   }
 
@@ -314,6 +332,7 @@
       }
     } catch (e) {
       error = e instanceof Error ? e.message : "Failed to delete";
+      if (api.isCommentsDownError(e)) down = true;
     }
   }
 </script>
@@ -639,6 +658,8 @@
 {#if !loaded}
   {#if loadingCount}
     <div class="py-8 text-center text-sm text-base-content/40">Loading comments…</div>
+  {:else if down}
+    <!-- The "comments down message" is shown in the banner so no need to load the message box again. -->
   {:else if counts.total === 0}
     <div class="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-base-content/15 py-10 text-center">
       <Icon icon="lucide:message-square-dashed" class="size-6 text-base-content/25" />

@@ -10,6 +10,7 @@
 
   let me = $state<api.Me | null>(null);
   let meReady = $state(false);
+  let down = $state(false);
   let meAvatarBroken = $state(false);
 
   const returnTo = $derived(page.url.pathname);
@@ -38,8 +39,10 @@
     <Icon icon="lucide:message-square-text" class="size-4 shrink-0 text-base-content/30" />
     <span class="font-mono text-xs font-bold uppercase tracking-widest text-base-content/30">Comments</span>
     <div class="ml-auto flex items-center gap-2">
-      <Notifications variant="reader" compact />
-      <span class="h-4 w-px shrink-0 bg-base-content/10"></span>
+      {#if !down}
+        <Notifications variant="reader" compact />
+        <span class="h-4 w-px shrink-0 bg-base-content/10"></span>
+      {/if}
       {#if me}
         <div
           class="flex items-center gap-2 rounded-full border border-base-content/10 bg-base-100 py-1 pl-1 pr-1.5 shadow-sm transition-colors hover:border-base-content/20"
@@ -66,7 +69,7 @@
             <Icon icon="lucide:log-out" class="size-3.5" />
           </button>
         </div>
-      {:else if meReady}
+      {:else if meReady && !down}
         <div class="flex items-center gap-1.5">
           <button
             type="button"
@@ -91,6 +94,6 @@
     </div>
   </div>
   <div class="px-4 pb-8 sm:px-8">
-    <ChapterComments {chapter} bind:me bind:meReady />
+    <ChapterComments {chapter} bind:me bind:meReady bind:down />
   </div>
 </div>

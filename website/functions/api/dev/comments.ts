@@ -152,6 +152,47 @@ export const onRequestGet = async (context: any): Promise<Response> => {
     });
   }
 
+  if (searching) {
+    const conditions = ["c.deleted = 0"];
+    const params: unknown[] = [];
+    if (provider) {
+      conditions.push("u.provider = ?");
+      params.push(provider);
+    }
+    if (userId !== null) {
+      conditions.push("c.user_id = ?");
+      params.push(userId);
+    }
+    if (q) {
+      const like = likePattern(q);
+      const ors = [
+        "c.body LIKE ? ESCAPE '\\'",
+        "c.chapter LIKE ? ESCAPE '\\'",
+        "u.login LIKE ? ESCAPE '\\'",
+        "COALESCE(u.display_name, '') LIKE ? ESCAPE '\\'",
+      ];
+      params.push(like, like, like, like);
+      if (chapterSlugs.length > 0) {
+        ors.push(`c.chapter IN (${chapterSlugs.map(() => "?").join(",")})`);
+        params.push(...chapterSlugs);
+      }
+      conditions.push(`(${ors.join(" OR ")})`);
+    }
+    const resultRows = await all<RecentRow>(
+      env,
+      `SELECT c.id, c.chapter, c.parent_id, c.body, c.is_legacy, c.created_at,
+              u.login, u.display_name, u.avatar_url, u.provider, u.is_legacy AS user_is_legacy
+       FROM comments c
+       JOIN users u ON u.id = c.user_id
+       WHERE ${conditions.join(" AND ")}
+       ORDER BY c.created_at DESC, c.id DESC
+       LIMIT ?`,
+      [...params, SEARCH_RESULT_LIMIT]
+    );
+    const resultCounts = await reactionCountsFor(env, resultRows);
+    return json({ results: resultRows.map((row) => mapComment(row, resultCounts)) });
+  }
+
   const totalsRow = await first<{ comments: number; discord: number; github: number; chapters: number; users: number }>(
     env,
     `SELECT
@@ -219,17 +260,24 @@ export const onRequestGet = async (context: any): Promise<Response> => {
 
   const userRows = await all<DashboardUserRow>(
     env,
-    `SELECT u.id AS id, u.login AS login, u.display_name AS display_name,
+    `WITH latest AS (
+       SELECT user_id, chapter,
+              ROW_NUMBER() OVER (
+                PARTITION BY user_id
+                ORDER BY created_at DESC, id DESC
+              ) AS rn
+       FROM comments
+       WHERE deleted = 0
+     )
+     SELECT u.id AS id, u.login AS login, u.display_name AS display_name,
             u.avatar_url AS avatar_url, u.provider AS provider, u.is_legacy AS is_legacy,
             COUNT(*) AS comments,
             COUNT(DISTINCT c.chapter) AS chapters,
             MAX(c.created_at) AS last_at,
-            (SELECT c2.chapter FROM comments c2
-             WHERE c2.user_id = u.id AND c2.deleted = 0
-             ORDER BY c2.created_at DESC, c2.id DESC
-             LIMIT 1) AS last_chapter
+            latest.chapter AS last_chapter
      FROM comments c
      JOIN users u ON u.id = c.user_id
+     LEFT JOIN latest ON latest.user_id = u.id AND latest.rn = 1
      WHERE c.deleted = 0
      GROUP BY u.id
      ORDER BY comments DESC, u.login ASC`
@@ -262,48 +310,6 @@ export const onRequestGet = async (context: any): Promise<Response> => {
   const recentCounts = await reactionCountsFor(env, recentRows);
   const recent = recentRows.map((row) => mapComment(row, recentCounts));
 
-  let results: ReturnType<typeof mapComment>[] = [];
-  if (searching) {
-    const conditions = ["c.deleted = 0"];
-    const params: unknown[] = [];
-    if (provider) {
-      conditions.push("u.provider = ?");
-      params.push(provider);
-    }
-    if (userId !== null) {
-      conditions.push("c.user_id = ?");
-      params.push(userId);
-    }
-    if (q) {
-      const like = likePattern(q);
-      const ors = [
-        "c.body LIKE ? ESCAPE '\\'",
-        "c.chapter LIKE ? ESCAPE '\\'",
-        "u.login LIKE ? ESCAPE '\\'",
-        "COALESCE(u.display_name, '') LIKE ? ESCAPE '\\'",
-      ];
-      params.push(like, like, like, like);
-      if (chapterSlugs.length > 0) {
-        ors.push(`c.chapter IN (${chapterSlugs.map(() => "?").join(",")})`);
-        params.push(...chapterSlugs);
-      }
-      conditions.push(`(${ors.join(" OR ")})`);
-    }
-    const resultRows = await all<RecentRow>(
-      env,
-      `SELECT c.id, c.chapter, c.parent_id, c.body, c.is_legacy, c.created_at,
-              u.login, u.display_name, u.avatar_url, u.provider, u.is_legacy AS user_is_legacy
-       FROM comments c
-       JOIN users u ON u.id = c.user_id
-       WHERE ${conditions.join(" AND ")}
-       ORDER BY c.created_at DESC, c.id DESC
-       LIMIT ?`,
-      [...params, SEARCH_RESULT_LIMIT]
-    );
-    const resultCounts = await reactionCountsFor(env, resultRows);
-    results = resultRows.map((row) => mapComment(row, resultCounts));
-  }
-
   return json({
     totals: {
       comments: totalsRow?.comments ?? 0,
@@ -317,6 +323,5 @@ export const onRequestGet = async (context: any): Promise<Response> => {
     chapters,
     users,
     recent,
-    results,
   });
 };

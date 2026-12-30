@@ -73,6 +73,13 @@ export function invalidateMe(): void {
   mePromise = null;
 }
 
+export const COMMENTS_DOWN_MESSAGE = "Comments are down for a bit they will be back soon.";
+
+export function isCommentsDownError(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  return error.message === COMMENTS_DOWN_MESSAGE || ((error as { status?: number }).status ?? 0) >= 500;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${base}${path}`, {
     credentials: "same-origin",
@@ -80,10 +87,25 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     ...init,
   });
   const text = await res.text();
-  const data = text ? JSON.parse(text) : null;
+  let data: any = null;
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      const err = new Error(
+        res.status >= 500 || res.ok ? COMMENTS_DOWN_MESSAGE : `Request failed (${res.status})`
+      ) as Error & { status?: number };
+      err.status = res.status;
+      throw err;
+    }
+  }
   if (!res.ok) {
     if (res.status === 401) clearAuthHint();
-    const err = new Error((data && data.error) || `Request failed (${res.status})`) as Error & { status?: number };
+    const message =
+      res.status >= 500
+        ? COMMENTS_DOWN_MESSAGE
+        : (data && data.error) || `Request failed (${res.status})`;
+    const err = new Error(message) as Error & { status?: number };
     err.status = res.status;
     throw err;
   }
