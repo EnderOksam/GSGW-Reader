@@ -1352,7 +1352,7 @@
           </label>
           {#if bookSlug === "gsgw" || bookSlug === "debut"}
             <label class="flex items-center justify-between cursor-pointer">
-              <span class="text-sm">Show reference page</span>
+              <span class="text-sm">Show Reference panel</span>
               <input type="checkbox" class="toggle toggle-primary toggle-sm" bind:checked={prefs.config.referenceVisible} />
             </label>
           {/if}

@@ -441,7 +441,7 @@
     <div class="p-5 space-y-3">
       <label class="flex items-center justify-between gap-4 cursor-pointer p-3 rounded-xl bg-base-200/40 border border-base-content/5 hover:bg-base-200/60 transition-colors">
         <div class="flex flex-col gap-0.5">
-          <span class="text-sm font-medium">Show reference page</span>
+          <span class="text-sm font-medium">Show Reference panel</span>
           <span class="text-xs text-base-content/40">Turn it back on in Settings under Display.</span>
         </div>
         <input type="checkbox" class="toggle toggle-primary toggle-sm shrink-0" bind:checked={referenceVisible} />
