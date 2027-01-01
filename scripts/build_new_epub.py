@@ -507,7 +507,8 @@ def resolve_local_image(src: str, ctx: RenderContext) -> Path | None:
 
 
 # PRECOMPILED REGEX
-IMG_TAG_RE = re.compile(r"<img [^>]+>")
+# Pandoc can wrap attributes onto the next line, including directly after img.
+IMG_TAG_RE = re.compile(r"<img\s+[^>]+>")
 SRC_RE = re.compile(r'src="([^"]+)"')
 IMG_TITLE_SIZE_RE = re.compile(r'\btitle="(\d+(?:\.\d+)?(?:px|%))"', re.IGNORECASE)
 
