@@ -2,8 +2,89 @@
   "announcements": [
     {
       "title": "<@&1523884481780650104>",
+      "date": "2027-01-02",
+      "short": "@DoD Releases\n\nAttention, Loviewers! (˶ᵔ ᵕ ᵔ˶)♡\n\n- **DOD:** Chapters 500–520 edited and formatted by Lei (me) and checked against the official translation.\n\n> **Note:** DOD Chapters 521–644 are also available for reading under Contents → debutplaintxt or [here](https://ireum.pages.dev/read/debut/debutplaintxt/521/).\n\n[Read DOD](https://ireum.pages.dev/book/debut/)",
+      "long": "",
+      "author": "Lei",
+      "tags": [
+        "DoD Releases"
+      ],
+      "messageId": "1588768655951270002",
+      "discordUrl": "https://discord.com/channels/1502484309460647976/1502485142520729660/1588768655951270002",
+      "attachments": [],
+      "embeds": [
+        {
+          "title": "Chapter 521 - Wedding Crashers, I",
+          "description": null,
+          "url": "https://ireum.pages.dev/read/debut/debutplaintxt/521/",
+          "image": null,
+          "thumbnail": null
+        },
+        {
+          "title": "Debut or Die",
+          "description": "An aspiring civil servant passes out and awakens 3 years in the past in an unfamiliar body.\n\nBefore he can even assess the situation, he's given a mission: Debut or Die!",
+          "url": "https://ireum.pages.dev/book/debut/",
+          "image": null,
+          "thumbnail": "https://ireum.pages.dev/_app/immutable/assets/debut-banner.iS5kkjif.png"
+        }
+      ]
+    },
+    {
+      "title": "<@&1523884481780650104>",
+      "date": "2026-12-28",
+      "short": "@DoD Releases\n\nAttention, Loviewers! (˶ᵔ ᵕ ᵔ˶)♡\n\n- **DOD:** Chapters 479–499 edited and formatted by Lei (me) + checked against the official translation, with additional illustrations added.\n\n> **Note:** DOD Chapters 500–644 are also available for reading under Contents → debutplaintxt or [here](https://ireum.pages.dev/read/debut/debutplaintxt/500/).\n\n[Read DOD](https://ireum.pages.dev/book/debut/)\n\n**Other Updates by Sen**\n\n- Added a **Show Reference Page** toggle, allowing readers to show or hide the reference page (character IDs).",
+      "long": "",
+      "author": "Lei",
+      "tags": [
+        "DoD Releases",
+        "Announcements"
+      ],
+      "messageId": "1586958917865574523",
+      "discordUrl": "https://discord.com/channels/1502484309460647976/1502485142520729660/1586958917865574523",
+      "attachments": [
+        {
+          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1586958917315993701/Screenshot_2026-12-27-22-41-26-353_org.mozilla.firefox-edit.jpg?ex=6b3920ea&is=6b37cf6a&hm=0a77429e9e6aded38fac565b113d3c2c0dd6881119cdadf1738b49c8c987955d&",
+          "filename": "Screenshot_2026-12-27-22-41-26-353_org.mozilla.firefox-edit.jpg",
+          "contentType": "image/jpeg",
+          "width": 1155,
+          "height": 839
+        }
+      ],
+      "embeds": []
+    },
+    {
+      "title": "<@&1518776921771606188> Ladies and gentlemen! Here’s an update regarding part...",
+      "date": "2026-12-24",
+      "short": "Ladies and gentlemen! Here’s an update regarding part 3 for the GSGW novel on KakaoPage!",
+      "long": "",
+      "author": "Moon_Angel",
+      "tags": [
+        "Announcements"
+      ],
+      "messageId": "1585510117388853248",
+      "discordUrl": "https://discord.com/channels/1502484309460647976/1502485142520729660/1585510117388853248",
+      "attachments": [
+        {
+          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1585510116625621032/IMG_7724.png?ex=6b39219d&is=6b37d01d&hm=1a620499fef750363b4d292e8f9bccc558534c4c0caa0c59253309a8a65b5d4e&",
+          "filename": "IMG_7724.png",
+          "contentType": "image/jpeg",
+          "width": 1170,
+          "height": 922
+        },
+        {
+          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1585510116944519269/IMG_7725.png?ex=6b39219d&is=6b37d01d&hm=4cd83b6034c19182daac119f2f31cb5215626810285bbd636e73cb212158fd90&",
+          "filename": "IMG_7725.png",
+          "contentType": "image/jpeg",
+          "width": 1170,
+          "height": 910
+        }
+      ],
+      "embeds": []
+    },
+    {
+      "title": "<@&1523884481780650104>",
       "date": "2026-12-23",
-      "short": "@DoD Releases\n\nAttention, Loviewers! (˶ᵔ ᵕ ᵔ˶)♡\n\n- **DOD:** Chapters 458-478 edited and formatted by Lei (me) + checked against the official translation, with additional illustrations added.\n\n[Read DOD](https://ireum.pages.dev/book/debut/)",
+      "short": "@DoD Releases\n\nAttention, Loviewers! (˶ᵔ ᵕ ᵔ˶)♡\n\n- **DOD:** Chapters 458-478 edited and formatted by Lei (me) + checked against the official translation, with additional illustrations added.\n\n> **Note:** DOD Chapters 479–644 are also available for reading under Contents → `debutplaintxt` or [here](https://ireum.pages.dev/read/debut/debutplaintxt/479/).\n\n[Read DOD](https://ireum.pages.dev/book/debut/)",
       "long": "",
       "author": "Lei",
       "tags": [
@@ -13,6 +94,13 @@
       "discordUrl": "https://discord.com/channels/1502484309460647976/1502485142520729660/1585149518561812561",
       "attachments": [],
       "embeds": [
+        {
+          "title": "Chapter 479 - Chapter 479",
+          "description": null,
+          "url": "https://ireum.pages.dev/read/debut/debutplaintxt/479/",
+          "image": null,
+          "thumbnail": null
+        },
         {
           "title": "Debut or Die",
           "description": "An aspiring civil servant passes out and awakens 3 years in the past in an unfamiliar body.\n\nBefore he can even assess the situation, he's given a mission: Debut or Die!",
@@ -50,14 +138,14 @@
       "discordUrl": "https://discord.com/channels/1502484309460647976/1502485142520729660/1582594953241038950",
       "attachments": [
         {
-          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1582594952079220786/image.png?ex=6b2c8c67&is=6b2b3ae7&hm=d83b5c5423616652e891fdcd9d7e647a556d9817610ceb011ea6ce188d9f7ff2&",
+          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1582594952079220786/image.png?ex=6b39bb67&is=6b3869e7&hm=4f771a756b000c6730e919bd8134274bb038b9f27e3379d00056905e75ee1d8b&",
           "filename": "image.png",
           "contentType": "image/png",
           "width": 1556,
           "height": 1474
         },
         {
-          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1582594952557232198/image.png?ex=6b2c8c67&is=6b2b3ae7&hm=f437676ca20fe8edda384c60c99ba102583648db7cf8e7512ad6cbe855085b56&",
+          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1582594952557232198/image.png?ex=6b39bb67&is=6b3869e7&hm=78fc33124bfa523d82c3a824cd02b3d934b72cd7f984a7397ce9a891f1f52626&",
           "filename": "image.png",
           "contentType": "image/webp",
           "width": 1556,
@@ -80,14 +168,14 @@
       "discordUrl": "https://discord.com/channels/1502484309460647976/1502485142520729660/1580217052126515313",
       "attachments": [
         {
-          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1580217051212030124/image.png?ex=6b2c7790&is=6b2b2610&hm=62db5353f36a986f571f5fb4ef8ffea79439e8e539217ce70ddb0ea77078626b&",
+          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1580217051212030124/image.png?ex=6b39a690&is=6b385510&hm=e665ec3a8438933133dbc368fec0e6a099873abb3aa0ba8614253ff356cb0d40&",
           "filename": "image.png",
           "contentType": "image/png",
           "width": 1102,
           "height": 832
         },
         {
-          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1580217051648102614/image.png?ex=6b2c7790&is=6b2b2610&hm=4cab363c36eab50629d9f570d37eab01c8828edc563241d5948b748e315249eb&",
+          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1580217051648102614/image.png?ex=6b39a690&is=6b385510&hm=e5e69cf62c4a94a9d073bbb3bafdeaafdc97f05db73688510af2c4eff10c2b51&",
           "filename": "image.png",
           "contentType": "image/webp",
           "width": 638,
@@ -132,14 +220,14 @@
       "discordUrl": "https://discord.com/channels/1502484309460647976/1502485142520729660/1576070130641932499",
       "attachments": [
         {
-          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1576070129446555728/image.png?ex=6b2c8ab0&is=6b2b3930&hm=d383479f3db18200527c009922706904abf73267ccaa3326c9cf66b6a1f7ed19&",
+          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1576070129446555728/image.png?ex=6b39b9b0&is=6b386830&hm=2cb49a254c145455cfad39d278acda914fda1a358bcf33a0aae9ca86bfcd8fef&",
           "filename": "image.png",
           "contentType": "image/png",
           "width": 615,
           "height": 895
         },
         {
-          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1576070129886699550/image.png?ex=6b2c8ab0&is=6b2b3930&hm=dc83449e6a7deb80372b9e916a9a83938edc2fc40fe61dd65077cee2a919965e&",
+          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1576070129886699550/image.png?ex=6b39b9b0&is=6b386830&hm=feb268d8d1c952684cd63e0bba9a702091c81e41ba49a9c220c11e0e3fd8382c&",
           "filename": "image.png",
           "contentType": "image/png",
           "width": 630,
@@ -161,7 +249,7 @@
       "discordUrl": "https://discord.com/channels/1502484309460647976/1502485142520729660/1574646666059841556",
       "attachments": [
         {
-          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1574646665644871871/image.png?ex=6b2bfa3c&is=6b2aa8bc&hm=faf3e6b227fa92390994e715eccc4a3dffa5cac357cb6a237835d097b304414d&",
+          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1574646665644871871/image.png?ex=6b39293c&is=6b37d7bc&hm=e4532fda6c8fb3d309df81f9907a74e8b4c8aa4f4abbabb7be6a23ea45cd3079&",
           "filename": "image.png",
           "contentType": "image/webp",
           "width": 1915,
@@ -185,14 +273,14 @@
       "discordUrl": "https://discord.com/channels/1502484309460647976/1502485142520729660/1572110283600568430",
       "attachments": [
         {
-          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1572110282614902814/image.png?ex=6b2bfa8b&is=6b2aa90b&hm=67c70b68df9f9fd9cc2caaee9bdc0e06ad986ebc00c3da2ab03658b711ff8564&",
+          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1572110282614902814/image.png?ex=6b39298b&is=6b37d80b&hm=212d1561874c0706bc212149794dcfc82ca2e8c30545e1764ee0dabb306fd1b7&",
           "filename": "image.png",
           "contentType": "image/png",
           "width": 2388,
           "height": 2178
         },
         {
-          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1572110283156099082/image.png?ex=6b2bfa8b&is=6b2aa90b&hm=e6ef6ad711aca91bb0a61e5e5a92f9288c2f72dc5c36fe0be6214d8910a990d1&",
+          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1572110283156099082/image.png?ex=6b39298b&is=6b37d80b&hm=5893c1803d7a3090bced0b951910aa1055712f39cb91518d002f72ed76076a49&",
           "filename": "image.png",
           "contentType": "image/png",
           "width": 2388,
@@ -272,14 +360,14 @@
       "discordUrl": "https://discord.com/channels/1502484309460647976/1502485142520729660/1563426409127485520",
       "attachments": [
         {
-          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1563426408137621524/image.png?ex=6b2c070e&is=6b2ab58e&hm=8c1d200e39fcdd40dc55843bcfbd39d91547721f817e53f0b557591ade8ed43a&",
+          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1563426408137621524/image.png?ex=6b39360e&is=6b37e48e&hm=983687e5d6354c30fc266a599bb7da3ac3a5610d69b5926df99cc04e3581cbd2&",
           "filename": "image.png",
           "contentType": "image/webp",
           "width": 632,
           "height": 680
         },
         {
-          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1563426408557056050/image.png?ex=6b2c070e&is=6b2ab58e&hm=be4e36bd6b103d0bee29ac961a0acc3de759bc12cb0a7780d4ab7fe82b221582&",
+          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1563426408557056050/image.png?ex=6b39360e&is=6b37e48e&hm=a744230a12d4987b1f7ce6189e1690c56a56a9f96f9ffe7999e786edbcc33030&",
           "filename": "image.png",
           "contentType": "image/png",
           "width": 1680,
@@ -287,72 +375,6 @@
         }
       ],
       "embeds": []
-    },
-    {
-      "title": "<@&1518776921771606188>",
-      "date": "2026-10-23",
-      "short": "#* 📢 Manhwa Season 1 Ending Notice *#\nThe GSGW manhwa will conclude Season 1 with Episode 44, releasing on November 14 (November 13 at 10 PM KST).\n\nThe manhwa will then go on a short hiatus to prepare for Season 2. The return date for Season 2 will be announced at a later date!\n\n-# image from Moon_Angel",
-      "long": "",
-      "author": "Lei",
-      "tags": [
-        "Announcements"
-      ],
-      "messageId": "1563183717181161552",
-      "discordUrl": "https://discord.com/channels/1502484309460647976/1502485142520729660/1563183717181161552",
-      "attachments": [
-        {
-          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1563183716396699758/IMG_7407.png?ex=6b2c7688&is=6b2b2508&hm=a2e70678d499bd04f553a7357e1ef7ab6802658a1bb15333bf9b7df110bcd7ba&",
-          "filename": "IMG_7407.png",
-          "contentType": "image/png",
-          "width": 1170,
-          "height": 934
-        }
-      ],
-      "embeds": []
-    },
-    {
-      "title": "<@&1518776921771606188>",
-      "date": "2026-10-21",
-      "short": "#* Deep Proofreading Status *#\n(Second-pass review of completed TLs)\n\nPart 1 (1 - 208)\n* TL up to Chapter 119 checked\n\nPart 2 (209 - 371)\n* Formatting up to Chapter 236 checked\n* TL up to Chapter 274 checked\n\nPart 3 (372 - present)\n* Additional checks pending (needs Editor to check formatting/TL against raw - ping Sen for more info)",
-      "long": "",
-      "author": "senyen",
-      "tags": [
-        "Announcements"
-      ],
-      "messageId": "1562474808262787234",
-      "discordUrl": "https://discord.com/channels/1502484309460647976/1502485142520729660/1562474808262787234",
-      "attachments": [],
-      "embeds": []
-    },
-    {
-      "title": "<@&1518776921771606188>",
-      "date": "2026-10-16",
-      "short": "#* GSGW Update *#\nAuthor Baek Deok-su has shared a new update regarding their health and the series’ return!\n\nThe author has successfully undergone surgery and is currently recovering. They are now able to carry out daily activities with minimal difficulty and **intend to resume serialization as soon as possible.**\n\nAdditionally, **KW Books has released an early preview of the J3 illustration**, which was originally scheduled to be revealed at a later date!\n\nhttps://x.com/kwbooksofficial/status/2110943822419276215?s=61\n\nWishing the author a smooth and full recovery! ❤️",
-      "long": "",
-      "author": "Lei",
-      "tags": [
-        "Announcements"
-      ],
-      "messageId": "1560578630189449246",
-      "discordUrl": "https://discord.com/channels/1502484309460647976/1502485142520729660/1560578630189449246",
-      "attachments": [
-        {
-          "url": "https://cdn.discordapp.com/attachments/1502485142520729660/1560578629874753556/IMG_1647.jpg?ex=6b2c36db&is=6b2ae55b&hm=708ebdc9d0f2aa771bdd6474ba113644496873e49519d8864f81932ef5aa8a05&",
-          "filename": "IMG_1647.jpg",
-          "contentType": "image/jpeg",
-          "width": 1282,
-          "height": 1282
-        }
-      ],
-      "embeds": [
-        {
-          "title": null,
-          "description": "안녕하세요, KW북스입니다\\.\n\n를 사랑해 주시는 독자님들께 감사드리며, 이후 공개될 예정인 J3 일러스트를 선공개합니다\\.",
-          "url": "https://twitter.com/kwbooksofficial/status/2110943822419276215?s=61",
-          "image": "https://pbs.twimg.com/media/HUuDW-9bsAAxqtU?format=webp&name=large",
-          "thumbnail": null
-        }
-      ]
     }
   ]
 }
