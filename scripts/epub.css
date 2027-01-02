@@ -242,16 +242,6 @@
   font-display: swap;
 }
 
-/* --- Danjo-bold-Regular (Braun's Late-Night Show) --- */
-@font-face {
-  font-family: "Danjo-bold-Regular";
-  src: url("../Fonts/Danjo-bold-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-
 /* --- KimjungchulScript-Light (Agent Choi's handwriting - Korean font)--- */
 @font-face {
   font-family: "KimjungchulScript-Light";
@@ -1884,6 +1874,7 @@ html body .alert-window .comment {
 
 .braun-tv-text.nosp {
   padding: 0;
+  margin-bottom: 1em;
 }
 
 .padding-window p,

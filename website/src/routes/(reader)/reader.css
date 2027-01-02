@@ -1190,10 +1190,6 @@ body:not(.snippet-preview) .reader-container pre.gauge {
   font-family: 'MBC 1961', 'Reader Symbols', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
 }
 
-.danjo {
-  font-family: 'Danjo-bold-Regular', 'Reader Symbols', sans-serif;
-}
-
 .sf-mike {
   font-family: 'SF-Mike', 'Reader Symbols', sans-serif;
 }
